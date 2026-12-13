@@ -6,9 +6,9 @@ import ForumDetailHeader from "./ForumDetailHeader";
 import ForumDetailContent from "./ForumDetailContent";
 import ForumDetailActions from "./ForumDetailActions";
 import ForumCommentsThread from "./ForumCommentsThread";
-import ForumCommunitySidebar from "./ForumCommunitySidebar";
-import { useForumPostDetail } from "@/services/communities/community-posts.queries";
-import { MOCK_VIEWER_ID } from "@/services/communities/community-posts.types";
+import ForumInfoSidebar from "./ForumInfoSidebar";
+import { useForumPostDetail } from "@/services/forums/forum-posts.queries";
+import { useViewerId } from "@/services/auth/auth.queries";
 import { isApiError } from "@/lib/api/errors";
 import { getErrorMessage } from "@/lib/api/error-messages";
 import {
@@ -22,6 +22,7 @@ export default function DiscussionForumDetailView({
   postId,
   initialPost = sampleForumPost,
 }: DiscussionForumDetailViewProps) {
+  const viewerId = useViewerId();
   const {
     data: postDto,
     isLoading,
@@ -85,7 +86,7 @@ export default function DiscussionForumDetailView({
         ...(postId ? { id: postId } : {}),
       };
 
-  const isMine = postDto?.authorId === MOCK_VIEWER_ID;
+  const isMine = Boolean(viewerId) && postDto?.authorId === viewerId;
 
   return (
     <div className="w-full flex flex-col lg:flex-row items-start justify-between gap-12 xl:gap-16 py-6">
@@ -93,7 +94,7 @@ export default function DiscussionForumDetailView({
         <ForumDetailHeader
           post={post}
           isMine={isMine}
-          communityId={postDto?.communityId}
+          forumId={postDto?.forumId}
           postId={postId || String(post.id)}
         />
         <ForumDetailContent post={post} />
@@ -110,7 +111,7 @@ export default function DiscussionForumDetailView({
         />
       </div>
 
-      <ForumCommunitySidebar post={post} />
+      <ForumInfoSidebar post={post} />
     </div>
   );
 }

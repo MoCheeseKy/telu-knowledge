@@ -1,4 +1,4 @@
-import CreateForumView from "@/components/_views/Communities/CreateForum";
+import CreateForumView from "@/components/_views/Forums/CreateForum";
 
 export default function CreateForumPage() {
   return <CreateForumView />;

@@ -6,9 +6,6 @@ import type { MyForumCardProps } from "./my-forums.types";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-/**
- * Kartu ringkas komunitas pada halaman Forum Saya dengan aksi kelola atau keluar dari forum.
- */
 export default function MyForumCard({ item, onToggleFollow }: MyForumCardProps) {
   const [showConfirmLeave, setShowConfirmLeave] = useState(false);
 
@@ -35,7 +32,7 @@ export default function MyForumCard({ item, onToggleFollow }: MyForumCardProps) 
         <div className="flex flex-col min-w-0 flex-1 gap-0.5">
           <div className="flex items-center gap-2">
             <Link
-              href={`/discussion-forums?community=${encodeURIComponent(item.name)}`}
+              href={`/discussion-forums?forum=${encodeURIComponent(item.name)}`}
               className="font-sans text-[16px] font-bold text-[var(--foreground)] group-hover:text-[var(--primary-text)] transition-colors truncate"
             >
               {item.name}

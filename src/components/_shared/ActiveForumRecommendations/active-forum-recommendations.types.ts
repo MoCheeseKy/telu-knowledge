@@ -20,7 +20,7 @@ export const dummyForums: ForumItem[] = [
         description: "Cari Kulineran Telkom yang wa...",
         activeMemberCount: "128.000 Anggota",
         isFollowing: false,
-        href: "/communities/1",
+        href: "/forums/1",
     },
     {
         id: 2,
@@ -28,7 +28,7 @@ export const dummyForums: ForumItem[] = [
         description: "Cari Kulineran Telkom yang wa...",
         activeMemberCount: "128.000 Anggota",
         isFollowing: false,
-        href: "/communities/2",
+        href: "/forums/2",
     },
     {
         id: 3,
@@ -36,7 +36,7 @@ export const dummyForums: ForumItem[] = [
         description: "Cari Kulineran Telkom yang wa...",
         activeMemberCount: "128.000 Anggota",
         isFollowing: true,
-        href: "/communities/3",
+        href: "/forums/3",
     },
 ];
 

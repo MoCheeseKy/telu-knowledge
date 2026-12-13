@@ -1,7 +1,7 @@
 import { apiFetch } from "@/lib/api/client";
 import type { ApiEnvelope } from "@/lib/api/api.types";
 import type {
-  CommunityRecommendation,
+  ForumRecommendation,
   TopicRecommendation,
   WriterRecommendation,
 } from "./recommendations.types";
@@ -14,7 +14,6 @@ export async function getTopicRecommendations(): Promise<
 > {
   return apiFetch<TopicRecommendation[]>("/proxy/topics/recommendations", {
     method: "GET",
-    source: "mock",
   });
 }
 
@@ -26,21 +25,19 @@ export async function getWriterRecommendations(): Promise<
 > {
   return apiFetch<WriterRecommendation[]>("/proxy/profiles/recommendations", {
     method: "GET",
-    source: "mock",
   });
 }
 
 /**
- * Mengambil rekomendasi komunitas aktif (GET /proxy/communities/recommendations).
+ * Mengambil rekomendasi komunitas aktif (GET /proxy/forums/recommendations).
  */
-export async function getCommunityRecommendations(): Promise<
-  ApiEnvelope<CommunityRecommendation[]>
+export async function getForumRecommendations(): Promise<
+  ApiEnvelope<ForumRecommendation[]>
 > {
-  return apiFetch<CommunityRecommendation[]>(
-    "/proxy/communities/recommendations",
+  return apiFetch<ForumRecommendation[]>(
+    "/proxy/forums/recommendations",
     {
       method: "GET",
-      source: "mock",
     }
   );
 }
@@ -51,6 +48,6 @@ export async function getCommunityRecommendations(): Promise<
 export const recommendationsApi = {
   getTopicRecommendations,
   getWriterRecommendations,
-  getCommunityRecommendations,
+  getForumRecommendations,
 };
 

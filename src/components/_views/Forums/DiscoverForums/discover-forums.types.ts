@@ -1,7 +1,7 @@
 /**
  * Representasi item komunitas pada halaman Jelajah Forum.
  */
-export interface DiscoverCommunityItem {
+export interface DiscoverForumItem {
   id: string | number;
   name: string;
   description: string;
@@ -14,8 +14,8 @@ export interface DiscoverCommunityItem {
 /**
  * Properti untuk komponen kartu komunitas pada halaman Jelajah Forum.
  */
-export interface CommunityCardProps {
-  community: DiscoverCommunityItem;
+export interface ForumCardProps {
+  forum: DiscoverForumItem;
   followed: boolean;
   onFollow: () => void;
 }

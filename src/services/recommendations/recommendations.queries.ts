@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { recommendationsApi } from "./recommendations.api";
 import type {
-  CommunityRecommendation,
+  ForumRecommendation,
   TopicRecommendation,
   WriterRecommendation,
 } from "./recommendations.types";
@@ -13,7 +13,7 @@ export const recommendationKeys = {
   all: ["recommendations"] as const,
   topics: () => [...recommendationKeys.all, "topics"] as const,
   writers: () => [...recommendationKeys.all, "writers"] as const,
-  communities: () => [...recommendationKeys.all, "communities"] as const,
+  forums: () => [...recommendationKeys.all, "forums"] as const,
 };
 
 /**
@@ -47,11 +47,11 @@ export function useWriterRecommendations() {
 /**
  * Hook query rekomendasi komunitas aktif dengan staleTime 5 menit.
  */
-export function useCommunityRecommendations() {
-  return useQuery<CommunityRecommendation[]>({
-    queryKey: recommendationKeys.communities(),
+export function useForumRecommendations() {
+  return useQuery<ForumRecommendation[]>({
+    queryKey: recommendationKeys.forums(),
     queryFn: async () => {
-      const res = await recommendationsApi.getCommunityRecommendations();
+      const res = await recommendationsApi.getForumRecommendations();
       return res.data;
     },
     staleTime: 1000 * 60 * 5,

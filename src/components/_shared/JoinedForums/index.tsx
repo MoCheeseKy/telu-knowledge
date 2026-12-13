@@ -2,7 +2,7 @@
 
 import JoinedForumsProps from "./joined-forums.types";
 import ActiveForumRecommendations from "@/components/_shared/ActiveForumRecommendations";
-import { useJoinedForums } from "@/services/communities/forum.queries";
+import { useJoinedForums } from "@/services/forums/forum.queries";
 
 const statusClass = "font-sans text-[14px] text-[var(--muted)]";
 

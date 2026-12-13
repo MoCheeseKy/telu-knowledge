@@ -1,7 +1,7 @@
 import type {
-  CommunityPostDto,
+  ForumPostDto,
   ForumCommentDto,
-} from "@/services/communities/community-posts.types";
+} from "@/services/forums/forum-posts.types";
 import { formatDate, formatDateTime } from "@/lib/formatters";
 
 /**
@@ -32,11 +32,11 @@ export interface ForumPostDetail {
   id: string | number;
   title: string;
   topic: string;
-  communitySlug: string;
-  communityMembers: string;
-  communityOnline: string;
-  communityDesc: string;
-  communityRules: string[];
+  forumSlug: string;
+  forumMembers: string;
+  forumOnline: string;
+  forumDesc: string;
+  forumRules: string[];
   publisher: {
     name: string;
     avatarUrl?: string;
@@ -78,7 +78,7 @@ export interface ForumCommentsThreadProps {
 /**
  * Properti untuk komponen sidebar informasi komunitas pada detail forum.
  */
-export interface ForumCommunitySidebarProps {
+export interface ForumInfoSidebarProps {
   post: ForumPostDetail;
 }
 
@@ -106,7 +106,7 @@ export interface ForumDetailContentProps {
 export interface ForumDetailHeaderProps {
   post: ForumPostDetail;
   isMine?: boolean;
-  communityId?: string;
+  forumId?: string;
   postId?: string;
 }
 
@@ -175,15 +175,15 @@ export function buildForumCommentTree(dtos: ForumCommentDto[]): ForumComment[] {
 }
 
 /**
- * Mengubah CommunityPostDto (mock server) menjadi ForumPostDetail.
+ * Mengubah ForumPostDto (backend) menjadi ForumPostDetail.
  * Cakupan integrasi: konten post saja (judul, penulis, tanggal, paragraf,
  * cover, callout, tags). Field komunitas sidebar (slug, anggota, deskripsi,
  * aturan) serta userVote/isSaved memakai nilai contoh — di luar cakupan.
  *
- * @param dto Data postingan komunitas dari mock server.
+ * @param dto Data postingan forum dari backend.
  * @returns Objek detail postingan forum siap tampil.
  */
-export function mapForumPostDtoToDetail(dto: CommunityPostDto): ForumPostDetail {
+export function mapForumPostDtoToDetail(dto: ForumPostDto): ForumPostDetail {
   const { author } = dto;
   const initial = (author.displayName?.trim()?.[0] ?? "T").toUpperCase();
   const generationLabel = author.generation
@@ -194,7 +194,7 @@ export function mapForumPostDtoToDetail(dto: CommunityPostDto): ForumPostDetail 
     ...sampleForumPost,
     id: dto.id,
     title: dto.title,
-    topic: dto.communityName ?? sampleForumPost.topic,
+    topic: dto.forumName ?? sampleForumPost.topic,
     publisher: {
       name: author.displayName,
       avatarUrl: author.avatarUrl ?? undefined,
@@ -232,11 +232,11 @@ export const sampleForumPost: ForumPostDetail = {
   id: 1,
   title: "Game Persona 5 Rilis yang Baru? Tinjauan Game Design dan Nilai Filosofis",
   topic: "Game Dev +++",
-  communitySlug: "gamedev",
-  communityMembers: "128.000 Anggota",
-  communityOnline: "840 Online Sekarang",
-  communityDesc: "Komunitas pengembang, desainer game, dan pengamat industri game mahasiswa Telkom University.",
-  communityRules: [
+  forumSlug: "gamedev",
+  forumMembers: "128.000 Anggota",
+  forumOnline: "840 Online Sekarang",
+  forumDesc: "Komunitas pengembang, desainer game, dan pengamat industri game mahasiswa Telkom University.",
+  forumRules: [
     "Jaga etika, kesopanan, dan sportivitas akademik",
     "Gunakan spoiler tag untuk plot game terbaru",
     "Fokus pada analisis game design, mekanik, dan pengalaman pemain",

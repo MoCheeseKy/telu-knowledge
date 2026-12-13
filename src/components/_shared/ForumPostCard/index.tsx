@@ -13,7 +13,7 @@ import {
     useForumPostRepostStatus,
     useToggleForumPostRepost,
     useToggleForumPostLike,
-} from "@/services/communities/community-posts.queries";
+} from "@/services/forums/forum-posts.queries";
 
 const actionButtonClass =
     "h-7 px-2 py-1 gap-1.5 hover:bg-[var(--background-accent)] rounded-md text-[var(--foreground)] [&_svg]:size-4";

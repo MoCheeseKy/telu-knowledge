@@ -25,7 +25,7 @@ export interface WriterRecommendation {
 /**
  * Data rekomendasi komunitas aktif beserta deskripsi, jumlah anggota aktif, dan status mengikuti.
  */
-export interface CommunityRecommendation {
+export interface ForumRecommendation {
   id: string;
   title: string;
   description: string;

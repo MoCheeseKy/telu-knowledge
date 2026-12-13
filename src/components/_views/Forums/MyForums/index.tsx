@@ -8,19 +8,18 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import MyForumCard from "./MyForumCard";
-import CreateCommunityDialog from "./CreateCommunityDialog";
+import CreateForumDialog from "./CreateForumDialog";
 import {
-  useCommunities,
+  useForums,
   useAllForumPosts,
   useDeleteForumPost,
-} from "@/services/communities/community-posts.queries";
-import { MOCK_VIEWER_ID } from "@/services/communities/community-posts.types";
+} from "@/services/forums/forum-posts.queries";
+import { useViewerId } from "@/services/auth/auth.queries";
 import { formatDate } from "@/lib/formatters";
 import { getErrorMessage } from "@/lib/api/error-messages";
 import {
-  initialCommunities,
-  initialMyPosts,
-  MyCommunityItem,
+  initialForums,
+  MyForumItem,
   MyForumPostItem,
 } from "./my-forums.types";
 
@@ -29,24 +28,25 @@ export default function MyForumsView() {
   const searchParams = useSearchParams();
   const shouldAutoOpen = searchParams?.get("create") === "true";
 
-  const { data: apiCommunities, isLoading: isLoadingCommunities } = useCommunities();
+  const { data: apiForums, isLoading: isLoadingForums } = useForums();
   const { data: apiPosts, isLoading: isLoadingPosts } = useAllForumPosts();
   const deletePostMutation = useDeleteForumPost();
+  const viewerId = useViewerId();
 
-  const [localCreatedCommunities, setLocalCreatedCommunities] = useState<MyCommunityItem[]>([]);
+  const [localCreatedForums, setLocalCreatedForums] = useState<MyForumItem[]>([]);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(shouldAutoOpen);
 
-  const communities: MyCommunityItem[] = useMemo(() => {
-    if (apiCommunities && apiCommunities.length > 0) {
-      const fromApi: MyCommunityItem[] = apiCommunities.map((c) => ({
+  const forums: MyForumItem[] = useMemo(() => {
+    if (apiForums && apiForums.length > 0) {
+      const fromApi: MyForumItem[] = apiForums.map((c) => ({
         id: c.id,
         name: c.name,
         slug: c.slug || c.name.toLowerCase().replace(/\s+/g, "-"),
         description: c.description || "",
-        category: (c.category as MyCommunityItem["category"]) || "Umum",
+        category: (c.category as MyForumItem["category"]) || "Umum",
         membersCount: `${(c.member_count ?? 1).toLocaleString("id-ID")} Anggota`,
         discussionsCount: `${(c.post_count ?? 0).toLocaleString("id-ID")} Postingan`,
-        role: c.creator_id === MOCK_VIEWER_ID ? "Pembuat" : "Anggota",
+        role: viewerId && c.creator_id === viewerId ? "Pembuat" : "Anggota",
         isPrivate: c.visibility === "privat",
         avatarUrl: c.avatar_url || undefined,
         avatarColor: c.avatar_color || "bg-[#0A3AB5]",
@@ -54,37 +54,42 @@ export default function MyForumsView() {
         lastActive: "Baru saja",
         isFollowing: true,
       }));
-      return [...localCreatedCommunities, ...fromApi];
+      return [...localCreatedForums, ...fromApi];
     }
-    return [...localCreatedCommunities, ...initialCommunities];
-  }, [apiCommunities, localCreatedCommunities]);
+    return [...localCreatedForums, ...initialForums];
+  }, [apiForums, localCreatedForums, viewerId]);
 
-  const myPosts: (MyForumPostItem & { communityId?: string })[] = useMemo(() => {
-    if (apiPosts && apiPosts.length > 0) {
-      const authored = apiPosts.filter((p) => p.authorId === MOCK_VIEWER_ID);
-      if (authored.length > 0) {
-        return authored.map((p) => ({
-          id: p.id,
-          title: p.title,
-          forumName: p.communityName || "Komunitas",
-          forumSlug: p.communityId || "1",
-          communityId: p.communityId || "1",
-          createdAt: p.createdAt ? formatDate(p.createdAt) : "Baru saja",
-          likesCount: p.likesCount ?? 0,
-          commentsCount: p.commentsCount ?? 0,
-          status: "Aktif",
-        }));
-      }
+  const myPosts: (MyForumPostItem & { forumId: string })[] = useMemo(() => {
+    if (!apiPosts || !viewerId) {
+      return [];
     }
-    return initialMyPosts;
-  }, [apiPosts]);
+
+    return apiPosts
+      .filter((p) => p.authorId === viewerId)
+      .map((p) => ({
+        id: p.id,
+        title: p.title,
+        forumName: p.forumName || "Forum",
+        forumSlug: p.forumId,
+        forumId: p.forumId,
+        createdAt: p.createdAt ? formatDate(p.createdAt) : "Baru saja",
+        likesCount: p.likesCount ?? 0,
+        commentsCount: p.commentsCount ?? 0,
+        status:
+          p.status === "pin"
+            ? "Pin"
+            : p.status === "terkunci"
+            ? "Terkunci"
+            : "Aktif",
+      }));
+  }, [apiPosts, viewerId]);
 
   const handleToggleFollow = (id: string | number) => {
-    setLocalCreatedCommunities((prev) => prev.filter((item) => item.id !== id));
+    setLocalCreatedForums((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const handleCreateCommunity = (newCommunity: MyCommunityItem) => {
-    setLocalCreatedCommunities((prev) => [newCommunity, ...prev]);
+  const handleCreateForum = (newForum: MyForumItem) => {
+    setLocalCreatedForums((prev) => [newForum, ...prev]);
   };
 
   const handleDeletePost = (id: string | number) => {
@@ -101,13 +106,13 @@ export default function MyForumsView() {
   };
 
   const moderatedList = useMemo(
-    () => communities.filter((item) => item.role === "Pembuat" || item.role === "Moderator"),
-    [communities]
+    () => forums.filter((item) => item.role === "Pembuat" || item.role === "Moderator"),
+    [forums]
   );
 
   const joinedList = useMemo(
-    () => communities.filter((item) => item.role === "Anggota"),
-    [communities]
+    () => forums.filter((item) => item.role === "Anggota"),
+    [forums]
   );
 
   return (
@@ -138,19 +143,19 @@ export default function MyForumsView() {
         </TabsList>
 
         <TabsContent value="all" className="flex flex-col m-0 pt-6">
-          {isLoadingCommunities ? (
+          {isLoadingForums ? (
             <div className="flex flex-col gap-4 animate-pulse">
               {[1, 2, 3].map((n) => (
                 <div key={n} className="h-20 w-full bg-[var(--dust)]/20 rounded-xl" />
               ))}
             </div>
-          ) : communities.length === 0 ? (
+          ) : forums.length === 0 ? (
             <p className="py-12 text-center text-[var(--muted)]">
               Tidak ada forum. Buat forum baru untuk memulai.
             </p>
           ) : (
             <div className="flex flex-col">
-              {communities.map((item) => (
+              {forums.map((item) => (
                 <MyForumCard
                   key={item.id}
                   item={item}
@@ -236,7 +241,7 @@ export default function MyForumsView() {
 
                   <div className="flex items-center gap-1 shrink-0 mt-1">
                     <Link
-                      href={`/communities/${post.communityId || "1"}/post/${post.id}/edit`}
+                      href={`/forums/${post.forumId}/post/${post.id}/edit`}
                       className="p-1.5 text-[var(--muted)] hover:text-[var(--primary-text)] transition-colors cursor-pointer"
                       title="Sunting postingan"
                     >
@@ -260,10 +265,10 @@ export default function MyForumsView() {
         </TabsContent>
       </Tabs>
 
-      <CreateCommunityDialog
+      <CreateForumDialog
         open={isCreateModalOpen}
         onOpenChange={setIsCreateModalOpen}
-        onCreate={handleCreateCommunity}
+        onCreate={handleCreateForum}
       />
     </div>
   );

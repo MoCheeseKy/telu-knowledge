@@ -51,6 +51,15 @@ export function useMe() {
 }
 
 /**
+ * ID user yang sedang login, atau `null` bila belum terautentikasi.
+ * Dipakai untuk membandingkan kepemilikan data yang `author_id`-nya diisi backend.
+ */
+export function useViewerId(): string | null {
+  const { data } = useMe();
+  return data?.id ?? null;
+}
+
+/**
  * Hook mutasi login (BFF /api/auth/login).
  * Pada sukses, mengupdate query cache authKeys.me dengan data user.
  */
