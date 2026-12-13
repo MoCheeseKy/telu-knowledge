@@ -10,9 +10,38 @@ import type {
   RepostStatusDto,
   UserRepostItemDto,
   CreateForumPayload,
+  UpdateForumPayload,
+  BackendForumDto,
   ForumItemDto,
   PostLikeStatusDto,
 } from "./forum-posts.types";
+
+function mapBackendForumToDto(forum: BackendForumDto): ForumItemDto {
+  return {
+    id: forum.id,
+    creator_id: forum.creatorId,
+    name: forum.name,
+    slug: forum.slug,
+    description: forum.description,
+    category: forum.category,
+    visibility: forum.visibility,
+    avatar_url: forum.avatarUrl,
+    banner_url: forum.bannerUrl,
+    created_at: forum.createdAt,
+    updated_at: forum.updatedAt,
+  };
+}
+
+function buildForumBackendBody(payload: CreateForumPayload | UpdateForumPayload) {
+  const body: Record<string, unknown> = {};
+  if (payload.name !== undefined) body.name = payload.name;
+  if (payload.description !== undefined) body.description = payload.description;
+  if (payload.category !== undefined) body.category = payload.category;
+  if (payload.visibility !== undefined) body.visibility = payload.visibility;
+  if (payload.avatarUrl !== undefined) body.avatarUrl = payload.avatarUrl;
+  if (payload.bannerUrl !== undefined) body.bannerUrl = payload.bannerUrl;
+  return body;
+}
 
 /**
  * Membuat postingan baru di sebuah forum.
@@ -179,19 +208,70 @@ export async function listUserReposts(
 export async function createForum(
   payload: CreateForumPayload
 ): Promise<ApiEnvelope<ForumItemDto>> {
-  return apiFetch<ForumItemDto>("/proxy/communities", {
+  const res = await apiFetch<{ forum: BackendForumDto }>("/proxy/forums", {
     method: "POST",
-    body: payload,
-    source: "mock",
+    body: buildForumBackendBody(payload),
+    source: "backend",
   });
+  return {
+    ...res,
+    data: mapBackendForumToDto(res.data.forum),
+  };
 }
 
 export async function listForums(): Promise<
   ApiEnvelope<ForumItemDto[]>
 > {
-  return apiFetch<ForumItemDto[]>("/proxy/communities", {
+  const res = await apiFetch<{ forums: BackendForumDto[] }>("/proxy/forums", {
     method: "GET",
-    source: "mock",
+    source: "backend",
+  });
+  return {
+    ...res,
+    data: (res.data.forums ?? []).map(mapBackendForumToDto),
+  };
+}
+
+export async function getForumById(
+  forumId: string
+): Promise<ApiEnvelope<ForumItemDto>> {
+  const res = await apiFetch<{ forum: BackendForumDto }>(
+    `/proxy/forums/${encodeURIComponent(forumId)}`,
+    {
+      method: "GET",
+      source: "backend",
+    }
+  );
+  return {
+    ...res,
+    data: mapBackendForumToDto(res.data.forum),
+  };
+}
+
+export async function updateForum(
+  forumId: string,
+  payload: UpdateForumPayload
+): Promise<ApiEnvelope<ForumItemDto>> {
+  const res = await apiFetch<{ forum: BackendForumDto }>(
+    `/proxy/forums/${encodeURIComponent(forumId)}`,
+    {
+      method: "PATCH",
+      body: buildForumBackendBody(payload),
+      source: "backend",
+    }
+  );
+  return {
+    ...res,
+    data: mapBackendForumToDto(res.data.forum),
+  };
+}
+
+export async function deleteForum(
+  forumId: string
+): Promise<ApiEnvelope<null>> {
+  return apiFetch<null>(`/proxy/forums/${encodeURIComponent(forumId)}`, {
+    method: "DELETE",
+    source: "backend",
   });
 }
 
@@ -220,5 +300,8 @@ export const forumPostsApi = {
   listUserReposts,
   createForum,
   listForums,
+  getForumById,
+  updateForum,
+  deleteForum,
   toggleForumPostLike,
 };

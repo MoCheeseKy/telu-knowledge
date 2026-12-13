@@ -1,6 +1,50 @@
 import { apiFetch } from "@/lib/api/client";
 import type { ApiEnvelope } from "@/lib/api/api.types";
-import type { FollowUserDto, MyProfileData, UpdateProfilePayload } from "./profiles.types";
+import type {
+  CreateProfilePayload,
+  FollowUserDto,
+  MyProfileData,
+  ProfilesListData,
+  UpdateProfilePayload,
+} from "./profiles.types";
+
+/**
+ * Membuat profil baru untuk user yang sedang login (POST /proxy/profiles).
+ */
+export async function createProfile(
+  payload: CreateProfilePayload
+): Promise<ApiEnvelope<MyProfileData>> {
+  return apiFetch<MyProfileData>("/proxy/profiles", {
+    method: "POST",
+    body: {
+      displayName: payload.displayName,
+      ...(payload.avatarUrl !== undefined ? { avatarUrl: payload.avatarUrl } : {}),
+    },
+    source: "backend",
+  });
+}
+
+/**
+ * Mengambil seluruh daftar profil pengguna (GET /proxy/profiles).
+ */
+export async function getAllProfiles(): Promise<ApiEnvelope<ProfilesListData>> {
+  return apiFetch<ProfilesListData>("/proxy/profiles", {
+    method: "GET",
+    source: "backend",
+  });
+}
+
+/**
+ * Mengambil detail profil berdasarkan ID (GET /proxy/profiles/:id).
+ */
+export async function getProfileById(
+  id: string
+): Promise<ApiEnvelope<MyProfileData>> {
+  return apiFetch<MyProfileData>(`/proxy/profiles/${encodeURIComponent(id)}`, {
+    method: "GET",
+    source: "backend",
+  });
+}
 
 /**
  * Mengambil detail profil milik sendiri (GET /proxy/profiles/me).
@@ -9,7 +53,7 @@ import type { FollowUserDto, MyProfileData, UpdateProfilePayload } from "./profi
 export async function getMyProfile(): Promise<ApiEnvelope<MyProfileData>> {
   return apiFetch<MyProfileData>("/proxy/profiles/me", {
     method: "GET",
-    source: "mock",
+    source: "backend",
   });
 }
 
@@ -21,10 +65,19 @@ export async function getMyProfile(): Promise<ApiEnvelope<MyProfileData>> {
 export async function updateMyProfile(
   payload: UpdateProfilePayload
 ): Promise<ApiEnvelope<MyProfileData>> {
+  // Backend UpdateProfileDto hanya menerima displayName dan avatarUrl (forbidNonWhitelisted: true).
+  const backendPayload: { displayName?: string; avatarUrl?: string | null } = {};
+  if (payload.displayName !== undefined) {
+    backendPayload.displayName = payload.displayName;
+  }
+  if (payload.avatarUrl !== undefined) {
+    backendPayload.avatarUrl = payload.avatarUrl;
+  }
+
   return apiFetch<MyProfileData>("/proxy/profiles/me", {
     method: "PATCH",
-    body: payload,
-    source: "mock",
+    body: backendPayload,
+    source: "backend",
   });
 }
 
@@ -37,7 +90,7 @@ export async function updateMyProfile(
 export async function deleteMyAccount(): Promise<ApiEnvelope<null>> {
   return apiFetch<null>("/proxy/profiles/me", {
     method: "DELETE",
-    source: "mock",
+    source: "backend",
   });
 }
 
@@ -65,6 +118,9 @@ export async function getMyFollowing(): Promise<ApiEnvelope<FollowUserDto[]>> {
  * Kumpulan fungsi klien API untuk fitur profil pengguna.
  */
 export const profilesApi = {
+  createProfile,
+  getAllProfiles,
+  getProfileById,
   getMyProfile,
   updateMyProfile,
   deleteMyAccount,

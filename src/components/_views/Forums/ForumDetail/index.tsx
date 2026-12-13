@@ -5,7 +5,7 @@ import ForumBanner from "./ForumBanner";
 import ForumHighlights from "./ForumHighlights";
 import ForumFeed from "./ForumFeed";
 import ForumSidebar from "./ForumSidebar";
-import { useForumPosts } from "@/services/forums/forum-posts.queries";
+import { useForumById, useForumPosts } from "@/services/forums/forum-posts.queries";
 import { mapForumPostDto } from "./forum-detail.types";
 import { useToggleJoinForum, useJoinedForumIds } from "@/services/forums/forum.queries";
 import { useToast } from "@/components/ui/toast";
@@ -23,8 +23,18 @@ type TabId = (typeof tabs)[number]["id"];
 
 /** Tampilan utama halaman detail komunitas dengan banner, tab mobile, feed, dan sidebar. */
 export default function ForumDetailView({
-  forum,
+  forum: fallbackForum,
 }: ForumDetailViewProps) {
+  const { data: apiForum } = useForumById(fallbackForum.id);
+  const forum = apiForum
+    ? {
+        ...fallbackForum,
+        id: apiForum.id,
+        name: apiForum.name,
+        description: apiForum.description || fallbackForum.description,
+        avatarUrl: apiForum.avatar_url || fallbackForum.avatarUrl,
+      }
+    : fallbackForum;
   const joinedIds = useJoinedForumIds();
   const toggleJoin = useToggleJoinForum();
   const { toast } = useToast();

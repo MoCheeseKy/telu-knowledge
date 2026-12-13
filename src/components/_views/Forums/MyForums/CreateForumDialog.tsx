@@ -136,8 +136,7 @@ export default function CreateForumDialog({
         name: newForum.name,
         description: newForum.description,
         category: newForum.category,
-        avatarColor: selectedColor,
-        bannerUrl: avatarUrl,
+        avatarUrl,
       },
       {
         onSuccess: (res) => {

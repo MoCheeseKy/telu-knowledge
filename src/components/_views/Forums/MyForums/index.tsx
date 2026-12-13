@@ -14,7 +14,6 @@ import {
   useAllForumPosts,
   useDeleteForumPost,
 } from "@/services/forums/forum-posts.queries";
-import { MOCK_VIEWER_ID } from "@/services/forums/forum-posts.types";
 import { useViewerId } from "@/services/auth/auth.queries";
 import { formatDate } from "@/lib/formatters";
 import { getErrorMessage } from "@/lib/api/error-messages";
@@ -47,7 +46,7 @@ export default function MyForumsView() {
         category: (c.category as MyForumItem["category"]) || "Umum",
         membersCount: `${(c.member_count ?? 1).toLocaleString("id-ID")} Anggota`,
         discussionsCount: `${(c.post_count ?? 0).toLocaleString("id-ID")} Postingan`,
-        role: c.creator_id === MOCK_VIEWER_ID ? "Pembuat" : "Anggota",
+        role: viewerId && c.creator_id === viewerId ? "Pembuat" : "Anggota",
         isPrivate: c.visibility === "privat",
         avatarUrl: c.avatar_url || undefined,
         avatarColor: c.avatar_color || "bg-[#0A3AB5]",
@@ -58,7 +57,7 @@ export default function MyForumsView() {
       return [...localCreatedForums, ...fromApi];
     }
     return [...localCreatedForums, ...initialForums];
-  }, [apiForums, localCreatedForums]);
+  }, [apiForums, localCreatedForums, viewerId]);
 
   const myPosts: (MyForumPostItem & { forumId: string })[] = useMemo(() => {
     if (!apiPosts || !viewerId) {

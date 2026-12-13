@@ -101,7 +101,6 @@ export default function CreateForumView() {
                 category: topics[0] || "Umum",
                 visibility,
                 bannerUrl: bannerPreview,
-                avatarColor: "#EA5753",
             },
             {
                 onSuccess: (res) => {
