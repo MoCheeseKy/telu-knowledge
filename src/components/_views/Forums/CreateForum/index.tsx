@@ -39,7 +39,6 @@ const visibilityOptions: VisibilityOption[] = [
 const inputClass =
     "w-full rounded-lg border border-[var(--dust)] bg-[var(--background)] px-3.5 py-2.5 font-sans text-[15px] text-[var(--foreground)] placeholder:text-[var(--muted)] outline-none transition-colors focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/20";
 
-/** Label dan teks petunjuk untuk setiap input pada formulir pembuatan forum. */
 function FieldLabel({
     htmlFor,
     title,
@@ -55,7 +54,6 @@ function FieldLabel({
     );
 }
 
-/** Halaman formulir pembuatan forum komunitas baru beserta panel pratinjau langsung. */
 export default function CreateForumView() {
     const router = useRouter();
     const { toast } = useToast();
@@ -101,7 +99,6 @@ export default function CreateForumView() {
                 category: topics[0] || "Umum",
                 visibility,
                 bannerUrl: bannerPreview,
-                avatarColor: "#EA5753",
             },
             {
                 onSuccess: (res) => {

@@ -46,6 +46,15 @@ export interface MyProfileData {
   profile: ProfileDto;
 }
 
+export interface CreateProfilePayload {
+  displayName: string;
+  avatarUrl?: string | null;
+}
+
+export interface ProfilesListData {
+  profiles: ProfileDto[];
+}
+
 /**
  * Patch parsial untuk memperbarui profil milik sendiri.
  * Field nullable (website/github/linkedin/avatarUrl/bannerUrl/faculty/major/

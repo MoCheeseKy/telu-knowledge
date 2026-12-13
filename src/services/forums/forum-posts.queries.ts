@@ -11,6 +11,7 @@ import type {
   RepostStatusDto,
   UserRepostItemDto,
   CreateForumPayload,
+  UpdateForumVariables,
   ForumItemDto,
 } from "./forum-posts.types";
 
@@ -140,6 +141,48 @@ export function useForums() {
     queryFn: async () => {
       const res = await forumPostsApi.listForums();
       return res.data;
+    },
+  });
+}
+
+export function useForumById(forumId?: string | null) {
+  return useQuery<ForumItemDto>({
+    queryKey: ["forums", forumId ?? ""],
+    queryFn: async () => {
+      if (!forumId) {
+        throw new Error("ID forum wajib diisi");
+      }
+      const res = await forumPostsApi.getForumById(forumId);
+      return res.data;
+    },
+    enabled: Boolean(forumId),
+  });
+}
+
+export function useUpdateForum() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ forumId, payload }: UpdateForumVariables) =>
+      forumPostsApi.updateForum(forumId, payload),
+    retry: false,
+    onSuccess: (_res, { forumId }) => {
+      void queryClient.invalidateQueries({ queryKey: ["forums"] });
+      void queryClient.invalidateQueries({ queryKey: ["forums", forumId] });
+      void queryClient.invalidateQueries({ queryKey: ["recommendations", "forums"] });
+    },
+  });
+}
+
+export function useDeleteForum() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (forumId: string) => forumPostsApi.deleteForum(forumId),
+    retry: false,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["forums"] });
+      void queryClient.invalidateQueries({ queryKey: ["recommendations", "forums"] });
     },
   });
 }
