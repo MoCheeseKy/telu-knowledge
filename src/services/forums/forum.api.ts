@@ -9,7 +9,7 @@ import type { JoinForumResult } from "./forum.types";
 export async function getJoinedForums(): Promise<ApiEnvelope<JoinedForum[]>> {
   return apiFetch<JoinedForum[]>("/proxy/communities/joined", {
     method: "GET",
-    source: "mock",
+    source: "backend",
   });
 }
 

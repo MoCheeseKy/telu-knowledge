@@ -6,8 +6,7 @@ import type {
   ToggleRepostResult,
 } from "./article-reposts.types";
 
-// Ganti ke "backend" kalau endpoint NestJS sudah ada.
-const DEFAULT_SOURCE: ArticleRepostsSource = "mock";
+const DEFAULT_SOURCE: ArticleRepostsSource = "backend";
 
 /**
  * Toggle repost artikel (POST /proxy/articles/:id/repost).
