@@ -9,8 +9,7 @@ import type {
   UpdateCommentPayload,
 } from "./article-comments.types";
 
-// Ganti ke "backend" kalau endpoint NestJS sudah ada.
-const DEFAULT_SOURCE: ArticleCommentsSource = "mock";
+const DEFAULT_SOURCE: ArticleCommentsSource = "backend";
 
 const base = (articleId: string) =>
   `/proxy/articles/${encodeURIComponent(articleId)}/comments`;

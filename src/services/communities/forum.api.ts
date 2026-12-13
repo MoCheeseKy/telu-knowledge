@@ -4,26 +4,25 @@ import type { JoinedForum } from "./forum.types";
 import type { JoinForumResult } from "./forum.types";
 
 /**
- * Mengambil forum yang diikuti user (GET /proxy/communities/joined).
+ * Mengambil forum yang diikuti user (GET /proxy/forums/joined).
  */
 export async function getJoinedForums(): Promise<ApiEnvelope<JoinedForum[]>> {
-  return apiFetch<JoinedForum[]>("/proxy/communities/joined", {
+  return apiFetch<JoinedForum[]>("/proxy/forums/joined", {
     method: "GET",
-    source: "mock",
   });
 }
 
 export async function joinForum(forumId: string): Promise<ApiEnvelope<JoinForumResult>> {
   return apiFetch<JoinForumResult>(
-    `/proxy/communities/${encodeURIComponent(forumId)}/join`,
-    { method: "POST", source: "mock" }
+    `/proxy/forums/${encodeURIComponent(forumId)}/join`,
+    { method: "POST" }
   );
 }
 
 export async function leaveForum(forumId: string): Promise<ApiEnvelope<JoinForumResult>> {
   return apiFetch<JoinForumResult>(
-    `/proxy/communities/${encodeURIComponent(forumId)}/join`,
-    { method: "DELETE", source: "mock" }
+    `/proxy/forums/${encodeURIComponent(forumId)}/join`,
+    { method: "DELETE" }
   );
 }
 

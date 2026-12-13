@@ -14,98 +14,130 @@ import type {
   PostLikeStatusDto,
 } from "./community-posts.types";
 
+type RawForumPost = CommunityPostDto & {
+  forumId?: string;
+  forumName?: string | null;
+};
+
+type RawForum = {
+  id: string;
+  creatorId?: string;
+  creator_id?: string;
+  name: string;
+  slug: string;
+  description: string;
+  category?: string;
+  visibility?: "publik" | "terbatas" | "privat";
+  avatarUrl?: string | null;
+  avatar_url?: string | null;
+  avatarColor?: string;
+  avatar_color?: string;
+  bannerUrl?: string | null;
+  banner_url?: string | null;
+  memberCount?: number;
+  member_count?: number;
+  postCount?: number;
+  post_count?: number;
+  createdAt?: string;
+  created_at?: string;
+  updatedAt?: string;
+  updated_at?: string;
+};
+
+function normalizeForumPost(post: RawForumPost): CommunityPostDto {
+  return {
+    ...post,
+    communityId: post.communityId ?? post.forumId ?? "",
+    communityName: post.communityName ?? post.forumName ?? null,
+  };
+}
+
+function normalizeForumItem(forum: RawForum): CommunityItemDto {
+  return {
+    id: forum.id,
+    creator_id: forum.creator_id ?? forum.creatorId,
+    name: forum.name,
+    slug: forum.slug,
+    description: forum.description,
+    category: forum.category,
+    visibility: forum.visibility,
+    avatar_url: forum.avatar_url ?? forum.avatarUrl ?? null,
+    avatar_color: forum.avatar_color ?? forum.avatarColor,
+    banner_url: forum.banner_url ?? forum.bannerUrl ?? null,
+    member_count: forum.member_count ?? forum.memberCount,
+    post_count: forum.post_count ?? forum.postCount,
+    created_at: forum.created_at ?? forum.createdAt,
+    updated_at: forum.updated_at ?? forum.updatedAt,
+  };
+}
+
 export async function createCommunityPost(
   communityId: string,
   payload: CreateCommunityPostPayload
 ): Promise<ApiEnvelope<CommunityPostDto>> {
-  return apiFetch<CommunityPostDto>(
-    `/proxy/communities/${encodeURIComponent(communityId)}/posts`,
+  const res = await apiFetch<RawForumPost>(
+    `/proxy/forums/${encodeURIComponent(communityId)}/posts`,
     {
       method: "POST",
       body: payload,
-      source: "mock",
     }
   );
+  return { ...res, data: normalizeForumPost(res.data) };
 }
 
 export async function listCommunityPosts(
   communityId: string
 ): Promise<ApiEnvelope<CommunityPostDto[]>> {
-  return apiFetch<CommunityPostDto[]>(
-    `/proxy/communities/${encodeURIComponent(communityId)}/posts`,
+  const res = await apiFetch<RawForumPost[]>(
+    `/proxy/forums/${encodeURIComponent(communityId)}/posts`,
     {
       method: "GET",
-      source: "mock",
     }
   );
+  return { ...res, data: (res.data ?? []).map(normalizeForumPost) };
 }
 
 export async function getForumPostDetail(
   postId: string
 ): Promise<ApiEnvelope<CommunityPostDto>> {
-  return apiFetch<CommunityPostDto>(
+  const res = await apiFetch<RawForumPost>(
     `/proxy/forum-posts/${encodeURIComponent(postId)}`,
     {
       method: "GET",
-      source: "mock",
     }
   );
+  return { ...res, data: normalizeForumPost(res.data) };
 }
 
 export async function getCommunityPost(
-  communityId: string,
+  _communityId: string,
   postId: string
 ): Promise<ApiEnvelope<CommunityPostDto>> {
-  return apiFetch<CommunityPostDto>(
-    `/proxy/communities/${encodeURIComponent(communityId)}/posts/${encodeURIComponent(
-      postId
-    )}`,
-    {
-      method: "GET",
-      source: "mock",
-    }
-  );
+  return getForumPostDetail(postId);
 }
 
 export async function updateCommunityPost(
-  communityId: string,
+  _communityId: string,
   postId: string,
   payload: UpdateCommunityPostPayload
 ): Promise<ApiEnvelope<CommunityPostDto>> {
-  return apiFetch<CommunityPostDto>(
-    `/proxy/communities/${encodeURIComponent(communityId)}/posts/${encodeURIComponent(
-      postId
-    )}`,
-    {
-      method: "PATCH",
-      body: payload,
-      source: "mock",
-    }
-  );
+  return updateForumPost(postId, payload);
 }
 
 export async function deleteCommunityPost(
-  communityId: string,
+  _communityId: string,
   postId: string
 ): Promise<ApiEnvelope<null>> {
-  return apiFetch<null>(
-    `/proxy/communities/${encodeURIComponent(communityId)}/posts/${encodeURIComponent(
-      postId
-    )}`,
-    {
-      method: "DELETE",
-      source: "mock",
-    }
-  );
+  return deleteForumPost(postId);
 }
 
 export async function listAllForumPosts(): Promise<
   ApiEnvelope<CommunityPostDto[]>
 > {
-  return apiFetch<CommunityPostDto[]>("/proxy/forum-posts", {
+  const res = await apiFetch<RawForumPost[]>("/proxy/forum-posts", {
     method: "GET",
-    source: "mock",
   });
+  return { ...res, data: (res.data ?? []).map(normalizeForumPost) };
 }
 
 export async function deleteForumPost(
@@ -115,7 +147,6 @@ export async function deleteForumPost(
     `/proxy/forum-posts/${encodeURIComponent(postId)}`,
     {
       method: "DELETE",
-      source: "mock",
     }
   );
 }
@@ -124,14 +155,14 @@ export async function updateForumPost(
   postId: string,
   payload: UpdateCommunityPostPayload
 ): Promise<ApiEnvelope<CommunityPostDto>> {
-  return apiFetch<CommunityPostDto>(
+  const res = await apiFetch<RawForumPost>(
     `/proxy/forum-posts/${encodeURIComponent(postId)}`,
     {
       method: "PATCH",
       body: payload,
-      source: "mock",
     }
   );
+  return { ...res, data: normalizeForumPost(res.data) };
 }
 
 export async function getForumPostComments(
@@ -141,7 +172,6 @@ export async function getForumPostComments(
     `/proxy/forum-posts/${encodeURIComponent(postId)}/comments`,
     {
       method: "GET",
-      source: "mock",
     }
   );
 }
@@ -155,7 +185,6 @@ export async function createForumComment(
     {
       method: "POST",
       body: payload,
-      source: "mock",
     }
   );
 }
@@ -172,7 +201,6 @@ export async function updateForumComment(
     {
       method: "PATCH",
       body: payload,
-      source: "mock",
     }
   );
 }
@@ -187,7 +215,6 @@ export async function deleteForumComment(
     )}`,
     {
       method: "DELETE",
-      source: "mock",
     }
   );
 }
@@ -197,7 +224,7 @@ export async function toggleForumPostRepost(
 ): Promise<ApiEnvelope<RepostStatusDto>> {
   return apiFetch<RepostStatusDto>(
     `/proxy/forum-posts/${encodeURIComponent(postId)}/repost`,
-    { method: "POST", source: "mock" }
+    { method: "POST" }
   );
 }
 
@@ -206,7 +233,7 @@ export async function getForumPostRepostStatus(
 ): Promise<ApiEnvelope<RepostStatusDto>> {
   return apiFetch<RepostStatusDto>(
     `/proxy/forum-posts/${encodeURIComponent(postId)}/repost/status`,
-    { method: "GET", source: "mock" }
+    { method: "GET" }
   );
 }
 
@@ -215,27 +242,37 @@ export async function listUserReposts(
 ): Promise<ApiEnvelope<UserRepostItemDto[]>> {
   return apiFetch<UserRepostItemDto[]>(
     `/proxy/profiles/${encodeURIComponent(userId)}/reposts`,
-    { method: "GET", source: "mock" }
+    { method: "GET" }
   );
 }
 
 export async function createCommunity(
   payload: CreateCommunityPayload
 ): Promise<ApiEnvelope<CommunityItemDto>> {
-  return apiFetch<CommunityItemDto>("/proxy/communities", {
+  const res = await apiFetch<{ forum?: RawForum } | RawForum>("/proxy/forums", {
     method: "POST",
     body: payload,
-    source: "mock",
   });
+  const raw =
+    res.data && typeof res.data === "object" && "forum" in res.data && res.data.forum
+      ? res.data.forum
+      : (res.data as RawForum);
+  return { ...res, data: normalizeForumItem(raw) };
 }
 
 export async function listCommunities(): Promise<
   ApiEnvelope<CommunityItemDto[]>
 > {
-  return apiFetch<CommunityItemDto[]>("/proxy/communities", {
-    method: "GET",
-    source: "mock",
-  });
+  const res = await apiFetch<{ forums?: RawForum[] } | RawForum[]>(
+    "/proxy/forums",
+    {
+      method: "GET",
+    }
+  );
+  const rawList = Array.isArray(res.data)
+    ? res.data
+    : res.data?.forums ?? [];
+  return { ...res, data: rawList.map(normalizeForumItem) };
 }
 
 export async function toggleForumPostLike(
@@ -243,7 +280,7 @@ export async function toggleForumPostLike(
 ): Promise<ApiEnvelope<PostLikeStatusDto>> {
   return apiFetch<PostLikeStatusDto>(
     `/proxy/forum-posts/${encodeURIComponent(postId)}/like`,
-    { method: "POST", source: "mock" }
+    { method: "POST" }
   );
 }
 

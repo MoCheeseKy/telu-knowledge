@@ -4,12 +4,10 @@ import type { FollowUserDto, MyProfileData, UpdateProfilePayload } from "./profi
 
 /**
  * Mengambil detail profil milik sendiri (GET /proxy/profiles/me).
- * Default source 'mock' karena backend NestJS belum menyediakan endpoint profil.
  */
 export async function getMyProfile(): Promise<ApiEnvelope<MyProfileData>> {
   return apiFetch<MyProfileData>("/proxy/profiles/me", {
     method: "GET",
-    source: "mock",
   });
 }
 
@@ -24,7 +22,6 @@ export async function updateMyProfile(
   return apiFetch<MyProfileData>("/proxy/profiles/me", {
     method: "PATCH",
     body: payload,
-    source: "mock",
   });
 }
 
@@ -37,7 +34,6 @@ export async function updateMyProfile(
 export async function deleteMyAccount(): Promise<ApiEnvelope<null>> {
   return apiFetch<null>("/proxy/profiles/me", {
     method: "DELETE",
-    source: "mock",
   });
 }
 
@@ -47,7 +43,6 @@ export async function deleteMyAccount(): Promise<ApiEnvelope<null>> {
 export async function getMyFollowers(): Promise<ApiEnvelope<FollowUserDto[]>> {
   return apiFetch<FollowUserDto[]>("/proxy/profiles/me/followers", {
     method: "GET",
-    source: "mock",
   });
 }
 
@@ -57,7 +52,6 @@ export async function getMyFollowers(): Promise<ApiEnvelope<FollowUserDto[]>> {
 export async function getMyFollowing(): Promise<ApiEnvelope<FollowUserDto[]>> {
   return apiFetch<FollowUserDto[]>("/proxy/profiles/me/following", {
     method: "GET",
-    source: "mock",
   });
 }
 
