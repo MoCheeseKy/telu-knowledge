@@ -119,7 +119,7 @@ export async function listAllForumPosts(): Promise<
   });
 }
 
-/** Komentar forum masih dilayani mock server (backend belum punya endpoint). */
+/** Komentar forum dilayani backend (CRUD komentar). */
 export async function getForumPostComments(
   postId: string
 ): Promise<ApiEnvelope<ForumCommentDto[]>> {
@@ -127,7 +127,7 @@ export async function getForumPostComments(
     `/proxy/forum-posts/${encodeURIComponent(postId)}/comments`,
     {
       method: "GET",
-      source: "mock",
+      source: "backend",
     }
   );
 }
@@ -141,39 +141,35 @@ export async function createForumComment(
     {
       method: "POST",
       body: payload,
-      source: "mock",
+      source: "backend",
     }
   );
 }
 
 export async function updateForumComment(
-  postId: string,
+  _postId: string,
   commentId: string,
   payload: UpdateForumCommentPayload
 ): Promise<ApiEnvelope<ForumCommentDto>> {
   return apiFetch<ForumCommentDto>(
-    `/proxy/forum-posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(
-      commentId
-    )}`,
+    `/proxy/forum-comments/${encodeURIComponent(commentId)}`,
     {
       method: "PATCH",
       body: payload,
-      source: "mock",
+      source: "backend",
     }
   );
 }
 
 export async function deleteForumComment(
-  postId: string,
+  _postId: string,
   commentId: string
 ): Promise<ApiEnvelope<null>> {
   return apiFetch<null>(
-    `/proxy/forum-posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(
-      commentId
-    )}`,
+    `/proxy/forum-comments/${encodeURIComponent(commentId)}`,
     {
       method: "DELETE",
-      source: "mock",
+      source: "backend",
     }
   );
 }
@@ -201,7 +197,7 @@ export async function listUserReposts(
 ): Promise<ApiEnvelope<UserRepostItemDto[]>> {
   return apiFetch<UserRepostItemDto[]>(
     `/proxy/profiles/${encodeURIComponent(userId)}/reposts`,
-    { method: "GET", source: "mock" }
+    { method: "GET", source: "backend" }
   );
 }
 

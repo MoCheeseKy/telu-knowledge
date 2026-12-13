@@ -101,7 +101,7 @@ export async function getMyFollowers(): Promise<ApiEnvelope<FollowUserDto[]>> {
 export async function getMyFollowing(): Promise<ApiEnvelope<FollowUserDto[]>> {
   return apiFetch<FollowUserDto[]>("/proxy/profiles/me/following", {
     method: "GET",
-    source: "mock",
+    source: "backend",
   });
 }
 
