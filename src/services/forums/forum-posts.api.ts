@@ -179,7 +179,7 @@ export async function toggleForumPostRepost(
 ): Promise<ApiEnvelope<RepostStatusDto>> {
   return apiFetch<RepostStatusDto>(
     `/proxy/forum-posts/${encodeURIComponent(postId)}/repost`,
-    { method: "POST", source: "mock" }
+    { method: "POST" }
   );
 }
 
@@ -188,7 +188,7 @@ export async function getForumPostRepostStatus(
 ): Promise<ApiEnvelope<RepostStatusDto>> {
   return apiFetch<RepostStatusDto>(
     `/proxy/forum-posts/${encodeURIComponent(postId)}/repost/status`,
-    { method: "GET", source: "mock" }
+    { method: "GET" }
   );
 }
 
@@ -276,7 +276,7 @@ export async function toggleForumPostLike(
 ): Promise<ApiEnvelope<PostLikeStatusDto>> {
   return apiFetch<PostLikeStatusDto>(
     `/proxy/forum-posts/${encodeURIComponent(postId)}/like`,
-    { method: "POST", source: "mock" }
+    { method: "POST" }
   );
 }
 

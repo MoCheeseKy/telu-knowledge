@@ -14,7 +14,6 @@ export async function getTopicRecommendations(): Promise<
 > {
   return apiFetch<TopicRecommendation[]>("/proxy/topics/recommendations", {
     method: "GET",
-    source: "mock",
   });
 }
 
@@ -26,21 +25,19 @@ export async function getWriterRecommendations(): Promise<
 > {
   return apiFetch<WriterRecommendation[]>("/proxy/profiles/recommendations", {
     method: "GET",
-    source: "mock",
   });
 }
 
 /**
- * Mengambil rekomendasi komunitas aktif (GET /proxy/communities/recommendations).
+ * Mengambil rekomendasi komunitas aktif (GET /proxy/forums/recommendations).
  */
 export async function getForumRecommendations(): Promise<
   ApiEnvelope<ForumRecommendation[]>
 > {
   return apiFetch<ForumRecommendation[]>(
-    "/proxy/communities/recommendations",
+    "/proxy/forums/recommendations",
     {
       method: "GET",
-      source: "mock",
     }
   );
 }

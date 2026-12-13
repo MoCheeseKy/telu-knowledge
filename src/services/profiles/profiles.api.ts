@@ -39,7 +39,6 @@ export async function getProfileById(
 
 /**
  * Mengambil detail profil milik sendiri (GET /proxy/profiles/me).
- * Default source 'mock' karena backend NestJS belum menyediakan endpoint profil.
  */
 export async function getMyProfile(): Promise<ApiEnvelope<MyProfileData>> {
   return apiFetch<MyProfileData>("/proxy/profiles/me", {
@@ -91,7 +90,7 @@ export async function deleteMyAccount(): Promise<ApiEnvelope<null>> {
 export async function getMyFollowers(): Promise<ApiEnvelope<FollowUserDto[]>> {
   return apiFetch<FollowUserDto[]>("/proxy/profiles/me/followers", {
     method: "GET",
-    source: "mock",
+    source: "backend",
   });
 }
 

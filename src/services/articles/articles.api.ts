@@ -159,10 +159,58 @@ export async function getArticleDetail(
   id: string,
   options?: { source?: "backend" | "mock" }
 ): Promise<ApiEnvelope<ArticleDetailData>> {
-  return apiFetch<ArticleDetailData>(`/proxy/articles/${encodeURIComponent(id)}`, {
-    method: "GET",
-    source: options?.source ?? "mock",
-  });
+  const res = await apiFetch<ArticleDetailData>(
+    `/proxy/articles/${encodeURIComponent(id)}`,
+    {
+      method: "GET",
+      source: options?.source ?? "backend",
+    }
+  );
+
+  const raw = res.data as unknown as Partial<ArticleDetailData>;
+  const normalized: ArticleDetailData = {
+    id: raw.id ?? id,
+    title: raw.title ?? "",
+    subtitle: raw.subtitle ?? null,
+    coverImageUrl: raw.coverImageUrl ?? null,
+    content: raw.content ?? { type: "doc", content: [] },
+    excerpt: raw.excerpt ?? "",
+    readingTimeMinutes: raw.readingTimeMinutes ?? 1,
+    status: raw.status ?? "published",
+    slug: raw.slug ?? null,
+    publishedAt: raw.publishedAt ?? null,
+    createdAt: raw.createdAt ?? new Date().toISOString(),
+    updatedAt: raw.updatedAt ?? new Date().toISOString(),
+    topic: raw.topic ?? "Umum",
+    topicSlug: raw.topicSlug ?? null,
+    author: {
+      id: raw.author?.id ?? "",
+      displayName: raw.author?.displayName ?? "Civitas Tel-U",
+      avatarUrl: raw.author?.avatarUrl ?? null,
+      username: raw.author?.username ?? null,
+      avatarColor: raw.author?.avatarColor ?? "#E53E3E",
+      bio: raw.author?.bio,
+      faculty: raw.author?.faculty ?? null,
+      major: raw.author?.major ?? null,
+      generation: raw.author?.generation ?? null,
+      website: raw.author?.website ?? null,
+      github: raw.author?.github ?? null,
+      linkedin: raw.author?.linkedin ?? null,
+      isFollowing: raw.author?.isFollowing ?? false,
+    },
+    stats: raw.stats ?? {
+      likesCount: 0,
+      commentsCount: 0,
+      repostsCount: 0,
+      bookmarksCount: 0,
+    },
+    isLiked: raw.isLiked ?? false,
+    isBookmarked: raw.isBookmarked ?? false,
+    isReposted: raw.isReposted ?? false,
+    comments: raw.comments ?? [],
+  };
+
+  return { ...res, data: normalized };
 }
 
 /**
@@ -175,7 +223,6 @@ export async function toggleArticleLike(
     `/proxy/articles/${encodeURIComponent(id)}/like`,
     {
       method: "POST",
-      source: "mock",
     }
   );
 }
@@ -190,7 +237,6 @@ export async function toggleArticleBookmark(
     `/proxy/articles/${encodeURIComponent(id)}/bookmark`,
     {
       method: "POST",
-      source: "mock",
     }
   );
 }
@@ -205,14 +251,12 @@ export async function toggleProfileFollow(
     `/proxy/profiles/${encodeURIComponent(profileId)}/follow`,
     {
       method: "POST",
-      source: "mock",
     }
   );
 }
 
 /**
  * Mengambil daftar feed artikel publik untuk halaman Home dan Discover (GET /proxy/articles/feed).
- * Default source menggunakan 'mock' jika backend belum menyediakan feed publik.
  */
 export async function getArticleFeed(
   params?: ListArticleFeedParams
@@ -232,7 +276,7 @@ export async function getArticleFeed(
 
   return apiFetch<ArticleFeedItem[]>(path, {
     method: "GET",
-    source: params?.source ?? "mock",
+    source: params?.source ?? "backend",
   });
 }
 
