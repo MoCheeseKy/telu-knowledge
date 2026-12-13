@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Pencil } from "lucide-react";
 import type { ForumDetailHeaderProps } from "./discussion-forum-detail.types";
 import { Button } from "@/components/ui/button";
-import CommunityPostDeleteButton from "@/components/_views/Communities/CommunityDetail/CommunityPostDeleteButton";
+import ForumPostDeleteButton from "@/components/_views/Forums/ForumDetail/ForumPostDeleteButton";
 
 /**
  * Header halaman detail forum yang berisi tautan kembali, aksi sunting/hapus bagi pemilik, dan metadata penulis.
@@ -30,7 +30,7 @@ export default function ForumDetailHeader({
         {isMine && postId && forumId && (
           <div className="flex items-center gap-2">
             <Link
-              href={`/communities/${forumId}/post/${postId}/edit`}
+              href={`/forums/${forumId}/post/${postId}/edit`}
             >
               <Button
                 type="button"
@@ -44,7 +44,7 @@ export default function ForumDetailHeader({
               </Button>
             </Link>
 
-            <CommunityPostDeleteButton
+            <ForumPostDeleteButton
               postId={String(postId)}
               postTitle={post.title}
               redirectHref="/discussion-forums"

@@ -1,7 +1,7 @@
 import type {
   ForumPostDto,
   ForumCommentDto,
-} from "@/services/communities/community-posts.types";
+} from "@/services/forums/forum-posts.types";
 import { formatDate, formatDateTime } from "@/lib/formatters";
 
 /**
@@ -32,11 +32,11 @@ export interface ForumPostDetail {
   id: string | number;
   title: string;
   topic: string;
-  communitySlug: string;
-  communityMembers: string;
-  communityOnline: string;
-  communityDesc: string;
-  communityRules: string[];
+  forumSlug: string;
+  forumMembers: string;
+  forumOnline: string;
+  forumDesc: string;
+  forumRules: string[];
   publisher: {
     name: string;
     avatarUrl?: string;
@@ -78,7 +78,7 @@ export interface ForumCommentsThreadProps {
 /**
  * Properti untuk komponen sidebar informasi komunitas pada detail forum.
  */
-export interface ForumCommunitySidebarProps {
+export interface ForumInfoSidebarProps {
   post: ForumPostDetail;
 }
 
@@ -232,11 +232,11 @@ export const sampleForumPost: ForumPostDetail = {
   id: 1,
   title: "Game Persona 5 Rilis yang Baru? Tinjauan Game Design dan Nilai Filosofis",
   topic: "Game Dev +++",
-  communitySlug: "gamedev",
-  communityMembers: "128.000 Anggota",
-  communityOnline: "840 Online Sekarang",
-  communityDesc: "Komunitas pengembang, desainer game, dan pengamat industri game mahasiswa Telkom University.",
-  communityRules: [
+  forumSlug: "gamedev",
+  forumMembers: "128.000 Anggota",
+  forumOnline: "840 Online Sekarang",
+  forumDesc: "Komunitas pengembang, desainer game, dan pengamat industri game mahasiswa Telkom University.",
+  forumRules: [
     "Jaga etika, kesopanan, dan sportivitas akademik",
     "Gunakan spoiler tag untuk plot game terbaru",
     "Fokus pada analisis game design, mekanik, dan pengalaman pemain",

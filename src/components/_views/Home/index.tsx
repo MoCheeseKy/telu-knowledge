@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useArticleFeed } from "@/services/articles/articles.queries";
 import {
-  useCommunityRecommendations,
+  useForumRecommendations,
   useWriterRecommendations,
 } from "@/services/recommendations/recommendations.queries";
 import ArticleCard from "@/components/_shared/ArticleCard";
@@ -45,7 +45,7 @@ export default function HomeView() {
   const router = useRouter();
   const { data: articles, isLoading, isError, error, refetch } = useArticleFeed();
   const { data: writers } = useWriterRecommendations();
-  const { data: communities } = useCommunityRecommendations();
+  const { data: forums } = useForumRecommendations();
 
   return (
     <div className="w-full flex flex-col lg:flex-row items-start justify-between gap-10 lg:gap-12 xl:gap-16 py-2 sm:py-6">
@@ -120,7 +120,7 @@ export default function HomeView() {
 
       <aside className="w-full lg:w-[320px] xl:w-[340px] shrink-0 lg:sticky lg:top-24 flex flex-col gap-[32px] pt-2">
         <WriterRecommendations writers={writers} />
-        <ActiveForumRecommendations forums={communities} />
+        <ActiveForumRecommendations forums={forums} />
       </aside>
     </div>
   );

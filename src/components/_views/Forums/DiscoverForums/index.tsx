@@ -1,16 +1,16 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useCommunities } from "@/services/communities/community-posts.queries";
-import CreateCommunityDialog from "@/components/_views/Forums/MyForums/CreateCommunityDialog";
-import { useJoinedForumIds, useToggleJoinForum } from "@/services/communities/forum.queries";
+import { useForums } from "@/services/forums/forum-posts.queries";
+import CreateForumDialog from "@/components/_views/Forums/MyForums/CreateForumDialog";
+import { useJoinedForumIds, useToggleJoinForum } from "@/services/forums/forum.queries";
 import { useToast } from "@/components/ui/toast";
 import type {
-    CommunityCardProps,
-    DiscoverCommunityItem,
+    ForumCardProps,
+    DiscoverForumItem,
 } from "./discover-forums.types";
 
-const defaultCommunities: DiscoverCommunityItem[] = [
+const defaultForums: DiscoverForumItem[] = [
     {
         id: 1,
         name: "Komunitas Gamer Persona Telkom University Bandung",
@@ -193,11 +193,11 @@ function MessageIcon() {
     );
 }
 
-function CommunityCard({
-    community,
+function ForumCard({
+    forum,
     followed,
     onFollow,
-}: CommunityCardProps) {
+}: ForumCardProps) {
     return (
         <article className="min-w-0">
             <div className="mb-3 flex items-center justify-between gap-2">
@@ -206,7 +206,7 @@ function CommunityCard({
 
                     <span className="truncate text-[9px] font-medium text-[var(--primary-text)]">
                         Authored by{" "}
-                        <span className="font-bold">{community.author}</span>
+                        <span className="font-bold">{forum.author}</span>
                     </span>
                 </div>
 
@@ -230,38 +230,38 @@ function CommunityCard({
             </div>
 
             <Link
-                href={`/communities/${community.id}`}
+                href={`/forums/${forum.id}`}
                 className="group flex min-h-[112px] sm:min-h-[144px] overflow-hidden rounded-[8px] bg-white"
             >
                 <div className="h-[112px] w-[112px] sm:h-[144px] sm:w-[144px] shrink-0 overflow-hidden rounded-[8px]">
                     <img
-                        src={community.image}
-                        alt={community.name}
+                        src={forum.image}
+                        alt={forum.name}
                         className="h-full w-full object-cover transition duration-300 hover:scale-105"
                     />
                 </div>
 
                 <div className="flex min-w-0 flex-1 flex-col justify-center px-3 py-2.5 sm:px-4 sm:py-3">
                     <h2 className="mb-1.5 sm:mb-2 line-clamp-2 text-[14px] sm:text-[17px] font-bold leading-[1.3] text-[#202020] transition-colors group-hover:text-[#E9231A]">
-                        {community.name}
+                        {forum.name}
                     </h2>
 
                     <p className="line-clamp-2 text-[11px] leading-[1.55] text-[#333333] sm:text-[12px]">
-                        {community.description}
+                        {forum.description}
                     </p>
 
                     <div className="mt-2.5 sm:mt-4 flex items-center gap-4">
                         <div className="flex items-center gap-1 text-[var(--primary-text)]">
                             <UsersIcon />
                             <span className="text-[9px] font-medium text-black">
-                                {community.members}
+                                {forum.members}
                             </span>
                         </div>
 
                         <div className="flex items-center gap-1 text-[#E9231A]">
                             <MessageIcon />
                             <span className="text-[9px] font-medium text-black">
-                                {community.discussions}
+                                {forum.discussions}
                             </span>
                         </div>
                     </div>
@@ -272,7 +272,7 @@ function CommunityCard({
 }
 
 export default function DiscoverForumsView() {
-    const { data: apiCommunities } = useCommunities();
+    const { data: apiForums } = useForums();
     const [search, setSearch] = useState("");
     const joinedIds = useJoinedForumIds();
     const toggleJoin = useToggleJoinForum();
@@ -288,9 +288,9 @@ export default function DiscoverForumsView() {
     };
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-    const communities: DiscoverCommunityItem[] = useMemo(() => {
-        if (apiCommunities && apiCommunities.length > 0) {
-            return apiCommunities.map((c) => ({
+    const forums: DiscoverForumItem[] = useMemo(() => {
+        if (apiForums && apiForums.length > 0) {
+            return apiForums.map((c) => ({
                 id: c.id,
                 name: c.name,
                 description:
@@ -302,14 +302,14 @@ export default function DiscoverForumsView() {
                 image: c.banner_url || "/images/persona-c4.jpg",
             }));
         }
-        return defaultCommunities;
-    }, [apiCommunities]);
+        return defaultForums;
+    }, [apiForums]);
 
-    const filteredCommunities = useMemo(() => {
-        return communities.filter((community) =>
-            community.name.toLowerCase().includes(search.toLowerCase())
+    const filteredForums = useMemo(() => {
+        return forums.filter((forum) =>
+            forum.name.toLowerCase().includes(search.toLowerCase())
         );
-    }, [communities, search]);
+    }, [forums, search]);
 
     return (
         <div className="w-full py-2 text-[#202020]">
@@ -339,14 +339,14 @@ export default function DiscoverForumsView() {
                     </button>
                 </div>
 
-                {filteredCommunities.length > 0 ? (
+                {filteredForums.length > 0 ? (
                     <div className="grid grid-cols-1 gap-x-7 gap-y-8 md:grid-cols-2 lg:gap-x-8 lg:gap-y-8">
-                        {filteredCommunities.map((community) => (
-                            <CommunityCard
-                                key={community.id}
-                                community={community}
-                                followed={joinedIds.has(String(community.id))}
-                                onFollow={() => handleFollow(community.id)}
+                        {filteredForums.map((forum) => (
+                            <ForumCard
+                                key={forum.id}
+                                forum={forum}
+                                followed={joinedIds.has(String(forum.id))}
+                                onFollow={() => handleFollow(forum.id)}
                             />
                         ))}
                     </div>
@@ -375,7 +375,7 @@ export default function DiscoverForumsView() {
                 )}
             </section>
 
-            <CreateCommunityDialog
+            <CreateForumDialog
                 open={isCreateModalOpen}
                 onOpenChange={setIsCreateModalOpen}
                 onCreate={() => { }}

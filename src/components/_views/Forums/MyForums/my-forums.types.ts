@@ -1,7 +1,7 @@
 /**
  * Struktur input aturan komunitas saat membuat forum baru.
  */
-export interface CommunityRuleInput {
+export interface ForumRuleInput {
   id: number;
   title: string;
   description: string;
@@ -10,7 +10,7 @@ export interface CommunityRuleInput {
 /**
  * Representasi item komunitas milik atau yang diikuti pengguna pada halaman Forum Saya.
  */
-export interface MyCommunityItem {
+export interface MyForumItem {
   id: string | number;
   name: string;
   slug: string;
@@ -23,7 +23,7 @@ export interface MyCommunityItem {
   avatarUrl?: string;
   avatarColor: string;
   avatarInitial: string;
-  rules?: CommunityRuleInput[];
+  rules?: ForumRuleInput[];
   lastActive: string;
   isFollowing: boolean;
 }
@@ -45,10 +45,10 @@ export interface MyForumPostItem {
 /**
  * Properti untuk dialog pembuatan komunitas baru.
  */
-export interface CreateCommunityDialogProps {
+export interface CreateForumDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreate: (community: MyCommunityItem) => void;
+  onCreate: (forum: MyForumItem) => void;
 }
 
 /**
@@ -63,14 +63,14 @@ export interface RuleDraft {
  * Properti untuk komponen kartu komunitas pada halaman Forum Saya.
  */
 export interface MyForumCardProps {
-  item: MyCommunityItem;
+  item: MyForumItem;
   onToggleFollow: (id: string | number) => void;
 }
 
 /**
  * Daftar komunitas awal sebagai data fallback saat data API belum tersedia.
  */
-export const initialCommunities: MyCommunityItem[] = [
+export const initialForums: MyForumItem[] = [
   {
     id: 1,
     name: "Game Dev +++",

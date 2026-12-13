@@ -6,8 +6,8 @@ import ForumDetailHeader from "./ForumDetailHeader";
 import ForumDetailContent from "./ForumDetailContent";
 import ForumDetailActions from "./ForumDetailActions";
 import ForumCommentsThread from "./ForumCommentsThread";
-import ForumCommunitySidebar from "./ForumCommunitySidebar";
-import { useForumPostDetail } from "@/services/communities/community-posts.queries";
+import ForumInfoSidebar from "./ForumInfoSidebar";
+import { useForumPostDetail } from "@/services/forums/forum-posts.queries";
 import { useViewerId } from "@/services/auth/auth.queries";
 import { isApiError } from "@/lib/api/errors";
 import { getErrorMessage } from "@/lib/api/error-messages";
@@ -111,7 +111,7 @@ export default function DiscussionForumDetailView({
         />
       </div>
 
-      <ForumCommunitySidebar post={post} />
+      <ForumInfoSidebar post={post} />
     </div>
   );
 }

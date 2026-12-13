@@ -1,7 +1,7 @@
 import { apiFetch } from "@/lib/api/client";
 import type { ApiEnvelope } from "@/lib/api/api.types";
 import type {
-  CommunityRecommendation,
+  ForumRecommendation,
   TopicRecommendation,
   WriterRecommendation,
 } from "./recommendations.types";
@@ -33,10 +33,10 @@ export async function getWriterRecommendations(): Promise<
 /**
  * Mengambil rekomendasi komunitas aktif (GET /proxy/communities/recommendations).
  */
-export async function getCommunityRecommendations(): Promise<
-  ApiEnvelope<CommunityRecommendation[]>
+export async function getForumRecommendations(): Promise<
+  ApiEnvelope<ForumRecommendation[]>
 > {
-  return apiFetch<CommunityRecommendation[]>(
+  return apiFetch<ForumRecommendation[]>(
     "/proxy/communities/recommendations",
     {
       method: "GET",
@@ -51,6 +51,6 @@ export async function getCommunityRecommendations(): Promise<
 export const recommendationsApi = {
   getTopicRecommendations,
   getWriterRecommendations,
-  getCommunityRecommendations,
+  getForumRecommendations,
 };
 

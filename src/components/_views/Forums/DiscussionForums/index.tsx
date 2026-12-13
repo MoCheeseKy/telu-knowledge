@@ -3,9 +3,9 @@
 import { Fragment } from "react";
 import ForumPostCard from "@/components/_shared/ForumPostCard";
 import ActiveForumRecommendations from "@/components/_shared/ActiveForumRecommendations";
-import CommunityPostDeleteButton from "@/components/_views/Communities/CommunityDetail/CommunityPostDeleteButton";
-import { useAllForumPosts } from "@/services/communities/community-posts.queries";
-import { useCommunityRecommendations } from "@/services/recommendations/recommendations.queries";
+import ForumPostDeleteButton from "@/components/_views/Forums/ForumDetail/ForumPostDeleteButton";
+import { useAllForumPosts } from "@/services/forums/forum-posts.queries";
+import { useForumRecommendations } from "@/services/recommendations/recommendations.queries";
 import { useViewerId } from "@/services/auth/auth.queries";
 import { formatDate } from "@/lib/formatters";
 import { getErrorMessage } from "@/lib/api/error-messages";
@@ -19,7 +19,7 @@ export default function DiscussionForumsView() {
     refetch: refetchPosts,
   } = useAllForumPosts();
   const { data: recommendations, isLoading: isLoadingRecs } =
-    useCommunityRecommendations();
+    useForumRecommendations();
   const viewerId = useViewerId();
 
   return (
@@ -107,12 +107,12 @@ export default function DiscussionForumsView() {
                     isLiked={Boolean(post.isLiked)}
                     editHref={
                       isMine
-                        ? `/communities/${post.forumId}/post/${post.id}/edit`
+                        ? `/forums/${post.forumId}/post/${post.id}/edit`
                         : undefined
                     }
                     deleteAction={
                       isMine ? (
-                        <CommunityPostDeleteButton
+                        <ForumPostDeleteButton
                           postId={String(post.id)}
                           postTitle={post.title}
                         />

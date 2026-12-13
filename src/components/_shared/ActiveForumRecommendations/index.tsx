@@ -3,7 +3,7 @@
 import { useState } from "react";
 import ActiveForumRecommendationCard from "./ActiveForumRecommendationCard";
 import { ActiveForumRecommendationsProps, dummyForums } from "./active-forum-recommendations.types";
-import { useJoinedForumIds, useToggleJoinForum } from "@/services/communities/forum.queries";
+import { useJoinedForumIds, useToggleJoinForum } from "@/services/forums/forum.queries";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
