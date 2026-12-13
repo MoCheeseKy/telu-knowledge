@@ -154,7 +154,6 @@ export interface CreateForumPayload {
   bannerUrl?: string | null;
 }
 
-/** Payload pembaruan parsial forum (PATCH /forums/:id). */
 export type UpdateForumPayload = Partial<CreateForumPayload>;
 
 export interface UpdateForumVariables {
@@ -162,7 +161,6 @@ export interface UpdateForumVariables {
   payload: UpdateForumPayload;
 }
 
-/** Bentuk data forum mentah dari backend NestJS. */
 export interface BackendForumDto {
   id: string;
   creatorId: string;

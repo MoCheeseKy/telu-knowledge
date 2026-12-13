@@ -8,9 +8,6 @@ import type {
   UpdateProfilePayload,
 } from "./profiles.types";
 
-/**
- * Membuat profil baru untuk user yang sedang login (POST /proxy/profiles).
- */
 export async function createProfile(
   payload: CreateProfilePayload
 ): Promise<ApiEnvelope<MyProfileData>> {
@@ -24,9 +21,6 @@ export async function createProfile(
   });
 }
 
-/**
- * Mengambil seluruh daftar profil pengguna (GET /proxy/profiles).
- */
 export async function getAllProfiles(): Promise<ApiEnvelope<ProfilesListData>> {
   return apiFetch<ProfilesListData>("/proxy/profiles", {
     method: "GET",
@@ -34,9 +28,6 @@ export async function getAllProfiles(): Promise<ApiEnvelope<ProfilesListData>> {
   });
 }
 
-/**
- * Mengambil detail profil berdasarkan ID (GET /proxy/profiles/:id).
- */
 export async function getProfileById(
   id: string
 ): Promise<ApiEnvelope<MyProfileData>> {

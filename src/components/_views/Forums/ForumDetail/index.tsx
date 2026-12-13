@@ -21,7 +21,6 @@ const tabs = [
 
 type TabId = (typeof tabs)[number]["id"];
 
-/** Tampilan utama halaman detail komunitas dengan banner, tab mobile, feed, dan sidebar. */
 export default function ForumDetailView({
   forum: fallbackForum,
 }: ForumDetailViewProps) {

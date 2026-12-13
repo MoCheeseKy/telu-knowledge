@@ -1,15 +1,9 @@
-/**
- * Struktur input aturan komunitas saat membuat forum baru.
- */
 export interface ForumRuleInput {
   id: number;
   title: string;
   description: string;
 }
 
-/**
- * Representasi item komunitas milik atau yang diikuti pengguna pada halaman Forum Saya.
- */
 export interface MyForumItem {
   id: string | number;
   name: string;
@@ -28,9 +22,6 @@ export interface MyForumItem {
   isFollowing: boolean;
 }
 
-/**
- * Representasi ringkas postingan forum buatan pengguna pada tab Postingan Saya.
- */
 export interface MyForumPostItem {
   id: string | number;
   title: string;
@@ -42,34 +33,22 @@ export interface MyForumPostItem {
   status: "Aktif" | "Pin" | "Terkunci";
 }
 
-/**
- * Properti untuk dialog pembuatan komunitas baru.
- */
 export interface CreateForumDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreate: (forum: MyForumItem) => void;
 }
 
-/**
- * Draf aturan sementara pada formulir pembuatan komunitas.
- */
 export interface RuleDraft {
   title: string;
   description: string;
 }
 
-/**
- * Properti untuk komponen kartu komunitas pada halaman Forum Saya.
- */
 export interface MyForumCardProps {
   item: MyForumItem;
   onToggleFollow: (id: string | number) => void;
 }
 
-/**
- * Daftar komunitas awal sebagai data fallback saat data API belum tersedia.
- */
 export const initialForums: MyForumItem[] = [
   {
     id: 1,
@@ -163,9 +142,6 @@ export const initialForums: MyForumItem[] = [
   },
 ];
 
-/**
- * Daftar postingan forum awal sebagai data fallback saat pengguna belum memiliki postingan dari API.
- */
 export const initialMyPosts: MyForumPostItem[] = [
   {
     id: 1,
