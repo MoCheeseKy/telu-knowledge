@@ -1,40 +1,37 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { communityPostsApi } from "./community-posts.api";
 import type {
-  CommunityPostDto,
-  CreateCommunityPostVariables,
-  DeleteCommunityPostVariables,
-  UpdateCommunityPostVariables,
+  ForumPostDto,
+  CreateForumPostVariables,
+  UpdateForumPostVariables,
   ForumCommentDto,
   CreateForumCommentVariables,
   UpdateForumCommentVariables,
   DeleteForumCommentVariables,
   RepostStatusDto,
   UserRepostItemDto,
-  UpdateForumPostVariables,
   CreateCommunityPayload,
   CommunityItemDto,
 } from "./community-posts.types";
 
-export const communityPostKeys = {
-  all: ["community-posts"] as const,
-  lists: () => [...communityPostKeys.all, "list"] as const,
-  list: (communityId: string) =>
-    [...communityPostKeys.lists(), communityId] as const,
-  details: () => [...communityPostKeys.all, "detail"] as const,
-  detail: (id: string) => [...communityPostKeys.details(), id] as const,
+export const forumPostKeys = {
+  all: ["forum-posts"] as const,
+  lists: () => [...forumPostKeys.all, "list"] as const,
+  list: (forumId: string) => [...forumPostKeys.lists(), forumId] as const,
+  details: () => [...forumPostKeys.all, "detail"] as const,
+  detail: (id: string) => [...forumPostKeys.details(), id] as const,
   comments: (postId: string) =>
-    [...communityPostKeys.detail(postId), "comments"] as const,
+    [...forumPostKeys.detail(postId), "comments"] as const,
   repostStatus: (postId: string) =>
-    [...communityPostKeys.all, "repost-status", postId] as const,
+    [...forumPostKeys.all, "repost-status", postId] as const,
   userReposts: (userId: string) =>
-    [...communityPostKeys.all, "user-reposts", userId] as const,
+    [...forumPostKeys.all, "user-reposts", userId] as const,
 };
 
 export function useForumPostDetail(postId?: string | null) {
-  return useQuery<CommunityPostDto>({
-    queryKey: communityPostKeys.detail(postId ?? ""),
-    queryFn: async (): Promise<CommunityPostDto> => {
+  return useQuery<ForumPostDto>({
+    queryKey: forumPostKeys.detail(postId ?? ""),
+    queryFn: async (): Promise<ForumPostDto> => {
       if (!postId) {
         throw new Error("ID postingan wajib diisi");
       }
@@ -45,111 +42,33 @@ export function useForumPostDetail(postId?: string | null) {
   });
 }
 
-export function useCommunityPosts(communityId?: string | null) {
-  return useQuery<CommunityPostDto[]>({
-    queryKey: communityPostKeys.list(communityId ?? ""),
-    queryFn: async (): Promise<CommunityPostDto[]> => {
-      if (!communityId) {
-        throw new Error("ID komunitas wajib diisi");
+export function useForumPosts(forumId?: string | null) {
+  return useQuery<ForumPostDto[]>({
+    queryKey: forumPostKeys.list(forumId ?? ""),
+    queryFn: async (): Promise<ForumPostDto[]> => {
+      if (!forumId) {
+        throw new Error("ID forum wajib diisi");
       }
-      const res = await communityPostsApi.listCommunityPosts(communityId);
+      const res = await communityPostsApi.listForumPosts(forumId);
       return res.data;
     },
-    enabled: Boolean(communityId),
+    enabled: Boolean(forumId),
   });
 }
 
-export function useCommunityPost(
-  communityId?: string | null,
-  postId?: string | null
-) {
-  return useQuery<CommunityPostDto>({
-    queryKey: communityPostKeys.detail(postId ?? ""),
-    queryFn: async (): Promise<CommunityPostDto> => {
-      if (!communityId || !postId) {
-        throw new Error("ID komunitas dan postingan wajib diisi");
-      }
-      const res = await communityPostsApi.getCommunityPost(communityId, postId);
-      return res.data;
-    },
-    enabled: Boolean(communityId && postId),
-  });
-}
-
-export function useUpdateCommunityPost() {
+export function useCreateForumPost() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ communityId, postId, payload }: UpdateCommunityPostVariables) =>
-      communityPostsApi.updateCommunityPost(communityId, postId, payload),
+    mutationFn: ({ forumId, payload }: CreateForumPostVariables) =>
+      communityPostsApi.createForumPost(forumId, payload),
     retry: false,
-    onSuccess: (res, { communityId }) => {
-      if (res?.data?.id) {
-        queryClient.setQueryData(
-          communityPostKeys.detail(res.data.id),
-          res.data
-        );
-      }
+    onSuccess: (_res, { forumId }) => {
       void queryClient.invalidateQueries({
-        queryKey: communityPostKeys.list(communityId),
-      });
-    },
-  });
-}
-
-export function useDeleteCommunityPost() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ communityId, postId }: DeleteCommunityPostVariables) =>
-      communityPostsApi.deleteCommunityPost(communityId, postId),
-    retry: false,
-    onSuccess: (_res, { communityId }) => {
-      void queryClient.invalidateQueries({
-        queryKey: communityPostKeys.list(communityId),
-      });
-      void queryClient.invalidateQueries({ queryKey: communityPostKeys.all });
-    },
-  });
-}
-
-export function useCreateCommunityPost() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ communityId, payload }: CreateCommunityPostVariables) =>
-      communityPostsApi.createCommunityPost(communityId, payload),
-    retry: false,
-    onSuccess: (_res, { communityId }) => {
-      void queryClient.invalidateQueries({
-        queryKey: communityPostKeys.list(communityId),
+        queryKey: forumPostKeys.list(forumId),
       });
       void queryClient.invalidateQueries({
-        queryKey: communityPostKeys.all,
-      });
-    },
-  });
-}
-
-export function useAllForumPosts() {
-  return useQuery<CommunityPostDto[]>({
-    queryKey: communityPostKeys.lists(),
-    queryFn: async (): Promise<CommunityPostDto[]> => {
-      const res = await communityPostsApi.listAllForumPosts();
-      return res.data;
-    },
-  });
-}
-
-export function useDeleteForumPost() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (postId: string) => communityPostsApi.deleteForumPost(postId),
-    retry: false,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: communityPostKeys.all,
+        queryKey: forumPostKeys.all,
       });
     },
   });
@@ -164,14 +83,35 @@ export function useUpdateForumPost() {
     retry: false,
     onSuccess: (res) => {
       if (res?.data?.id) {
-        queryClient.setQueryData(
-          communityPostKeys.detail(res.data.id),
-          res.data
-        );
+        queryClient.setQueryData(forumPostKeys.detail(res.data.id), res.data);
       }
       void queryClient.invalidateQueries({
-        queryKey: communityPostKeys.all,
+        queryKey: forumPostKeys.all,
       });
+    },
+  });
+}
+
+export function useDeleteForumPost() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (postId: string) => communityPostsApi.deleteForumPost(postId),
+    retry: false,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: forumPostKeys.all,
+      });
+    },
+  });
+}
+
+export function useAllForumPosts() {
+  return useQuery<ForumPostDto[]>({
+    queryKey: forumPostKeys.lists(),
+    queryFn: async (): Promise<ForumPostDto[]> => {
+      const res = await communityPostsApi.listAllForumPosts();
+      return res.data;
     },
   });
 }
@@ -206,7 +146,7 @@ export function useCommunities() {
 
 export function useForumPostComments(postId?: string | null) {
   return useQuery<ForumCommentDto[]>({
-    queryKey: communityPostKeys.comments(postId ?? ""),
+    queryKey: forumPostKeys.comments(postId ?? ""),
     queryFn: async (): Promise<ForumCommentDto[]> => {
       if (!postId) {
         throw new Error("ID postingan wajib diisi");
@@ -227,10 +167,10 @@ export function useCreateForumComment() {
     retry: false,
     onSuccess: (_res, { postId }) => {
       void queryClient.invalidateQueries({
-        queryKey: communityPostKeys.comments(postId),
+        queryKey: forumPostKeys.comments(postId),
       });
       void queryClient.invalidateQueries({
-        queryKey: communityPostKeys.detail(postId),
+        queryKey: forumPostKeys.detail(postId),
       });
     },
   });
@@ -245,7 +185,7 @@ export function useUpdateForumComment() {
     retry: false,
     onSuccess: (_res, { postId }) => {
       void queryClient.invalidateQueries({
-        queryKey: communityPostKeys.comments(postId),
+        queryKey: forumPostKeys.comments(postId),
       });
     },
   });
@@ -260,10 +200,10 @@ export function useDeleteForumComment() {
     retry: false,
     onSuccess: (_res, { postId }) => {
       void queryClient.invalidateQueries({
-        queryKey: communityPostKeys.comments(postId),
+        queryKey: forumPostKeys.comments(postId),
       });
       void queryClient.invalidateQueries({
-        queryKey: communityPostKeys.detail(postId),
+        queryKey: forumPostKeys.detail(postId),
       });
     },
   });
@@ -271,7 +211,7 @@ export function useDeleteForumComment() {
 
 export function useForumPostRepostStatus(postId?: string | null) {
   return useQuery<RepostStatusDto>({
-    queryKey: communityPostKeys.repostStatus(postId ?? ""),
+    queryKey: forumPostKeys.repostStatus(postId ?? ""),
     queryFn: async (): Promise<RepostStatusDto> => {
       if (!postId) {
         throw new Error("ID postingan wajib diisi");
@@ -291,16 +231,16 @@ export function useToggleForumPostRepost(postId: string) {
     retry: false,
     onMutate: async () => {
       await queryClient.cancelQueries({
-        queryKey: communityPostKeys.repostStatus(postId),
+        queryKey: forumPostKeys.repostStatus(postId),
       });
 
       const previous = queryClient.getQueryData<RepostStatusDto>(
-        communityPostKeys.repostStatus(postId)
+        forumPostKeys.repostStatus(postId)
       );
 
       if (previous) {
         queryClient.setQueryData<RepostStatusDto>(
-          communityPostKeys.repostStatus(postId),
+          forumPostKeys.repostStatus(postId),
           {
             isReposted: !previous.isReposted,
             repostsCount: previous.repostsCount + (previous.isReposted ? -1 : 1),
@@ -313,26 +253,23 @@ export function useToggleForumPostRepost(postId: string) {
     onError: (_err, _vars, ctx) => {
       if (ctx?.previous) {
         queryClient.setQueryData(
-          communityPostKeys.repostStatus(postId),
+          forumPostKeys.repostStatus(postId),
           ctx.previous
         );
       }
     },
     onSuccess: (res) => {
       if (res?.data) {
-        queryClient.setQueryData(
-          communityPostKeys.repostStatus(postId),
-          res.data
-        );
+        queryClient.setQueryData(forumPostKeys.repostStatus(postId), res.data);
       }
       void queryClient.invalidateQueries({
-        queryKey: communityPostKeys.detail(postId),
+        queryKey: forumPostKeys.detail(postId),
       });
       void queryClient.invalidateQueries({
-        queryKey: communityPostKeys.lists(),
+        queryKey: forumPostKeys.lists(),
       });
       void queryClient.invalidateQueries({
-        queryKey: [...communityPostKeys.all, "user-reposts"],
+        queryKey: [...forumPostKeys.all, "user-reposts"],
       });
     },
   });
@@ -340,7 +277,7 @@ export function useToggleForumPostRepost(postId: string) {
 
 export function useUserReposts(userId?: string | null) {
   return useQuery<UserRepostItemDto[]>({
-    queryKey: communityPostKeys.userReposts(userId ?? ""),
+    queryKey: forumPostKeys.userReposts(userId ?? ""),
     queryFn: async (): Promise<UserRepostItemDto[]> => {
       if (!userId) {
         throw new Error("ID pengguna wajib diisi");
@@ -359,7 +296,7 @@ export function useToggleForumPostLike() {
     mutationFn: (postId: string) => communityPostsApi.toggleForumPostLike(postId),
     retry: false,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: communityPostKeys.all });
+      void queryClient.invalidateQueries({ queryKey: forumPostKeys.all });
     },
   });
 }

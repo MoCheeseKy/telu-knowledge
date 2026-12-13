@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import ForumPostCard from "@/components/_shared/ForumPostCard";
 import CommunityPostDeleteButton from "./CommunityPostDeleteButton";
-import { MOCK_VIEWER_ID } from "@/services/communities/community-posts.types";
+import { useViewerId } from "@/services/auth/auth.queries";
 import type { CommunityFeedProps } from "./community-detail.types";
 
 /** Daftar feed postingan pada halaman detail komunitas beserta aksi sunting/hapus untuk penulis. */
@@ -9,6 +9,8 @@ export default function CommunityFeed({
   posts,
   communityId,
 }: CommunityFeedProps) {
+  const viewerId = useViewerId();
+
   if (posts.length === 0) {
     return (
       <div className="mt-8 flex min-h-[200px] flex-col items-center justify-center rounded-xl border border-dashed border-[var(--dust)]/70 text-center">
@@ -25,9 +27,8 @@ export default function CommunityFeed({
   return (
     <div className="mt-5 flex flex-col gap-6">
       {posts.map((post, index) => {
-        // Tombol sunting/hapus hanya untuk postingan milik viewer mock
-        // (lihat docs/integrasi-community-posts/README.md bagian "Identitas Penulis di Mock").
-        const isMine = post.authorId === MOCK_VIEWER_ID;
+        // Tombol sunting/hapus hanya untuk postingan milik viewer yang login.
+        const isMine = Boolean(viewerId) && post.authorId === viewerId;
 
         return (
           <Fragment key={post.id}>
@@ -55,7 +56,6 @@ export default function CommunityFeed({
               deleteAction={
                 isMine ? (
                   <CommunityPostDeleteButton
-                    communityId={communityId}
                     postId={String(post.id)}
                     postTitle={post.title}
                   />

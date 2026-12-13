@@ -1,5 +1,5 @@
 import type {
-  CommunityPostDto,
+  ForumPostDto,
   ForumCommentDto,
 } from "@/services/communities/community-posts.types";
 import { formatDate, formatDateTime } from "@/lib/formatters";
@@ -106,7 +106,7 @@ export interface ForumDetailContentProps {
 export interface ForumDetailHeaderProps {
   post: ForumPostDetail;
   isMine?: boolean;
-  communityId?: string;
+  forumId?: string;
   postId?: string;
 }
 
@@ -175,15 +175,15 @@ export function buildForumCommentTree(dtos: ForumCommentDto[]): ForumComment[] {
 }
 
 /**
- * Mengubah CommunityPostDto (mock server) menjadi ForumPostDetail.
+ * Mengubah ForumPostDto (backend) menjadi ForumPostDetail.
  * Cakupan integrasi: konten post saja (judul, penulis, tanggal, paragraf,
  * cover, callout, tags). Field komunitas sidebar (slug, anggota, deskripsi,
  * aturan) serta userVote/isSaved memakai nilai contoh — di luar cakupan.
  *
- * @param dto Data postingan komunitas dari mock server.
+ * @param dto Data postingan forum dari backend.
  * @returns Objek detail postingan forum siap tampil.
  */
-export function mapForumPostDtoToDetail(dto: CommunityPostDto): ForumPostDetail {
+export function mapForumPostDtoToDetail(dto: ForumPostDto): ForumPostDetail {
   const { author } = dto;
   const initial = (author.displayName?.trim()?.[0] ?? "T").toUpperCase();
   const generationLabel = author.generation
@@ -194,7 +194,7 @@ export function mapForumPostDtoToDetail(dto: CommunityPostDto): ForumPostDetail 
     ...sampleForumPost,
     id: dto.id,
     title: dto.title,
-    topic: dto.communityName ?? sampleForumPost.topic,
+    topic: dto.forumName ?? sampleForumPost.topic,
     publisher: {
       name: author.displayName,
       avatarUrl: author.avatarUrl ?? undefined,

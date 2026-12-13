@@ -15,11 +15,11 @@ import {
   useDeleteForumPost,
 } from "@/services/communities/community-posts.queries";
 import { MOCK_VIEWER_ID } from "@/services/communities/community-posts.types";
+import { useViewerId } from "@/services/auth/auth.queries";
 import { formatDate } from "@/lib/formatters";
 import { getErrorMessage } from "@/lib/api/error-messages";
 import {
   initialCommunities,
-  initialMyPosts,
   MyCommunityItem,
   MyForumPostItem,
 } from "./my-forums.types";
@@ -32,6 +32,7 @@ export default function MyForumsView() {
   const { data: apiCommunities, isLoading: isLoadingCommunities } = useCommunities();
   const { data: apiPosts, isLoading: isLoadingPosts } = useAllForumPosts();
   const deletePostMutation = useDeleteForumPost();
+  const viewerId = useViewerId();
 
   const [localCreatedCommunities, setLocalCreatedCommunities] = useState<MyCommunityItem[]>([]);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(shouldAutoOpen);
@@ -59,25 +60,30 @@ export default function MyForumsView() {
     return [...localCreatedCommunities, ...initialCommunities];
   }, [apiCommunities, localCreatedCommunities]);
 
-  const myPosts: (MyForumPostItem & { communityId?: string })[] = useMemo(() => {
-    if (apiPosts && apiPosts.length > 0) {
-      const authored = apiPosts.filter((p) => p.authorId === MOCK_VIEWER_ID);
-      if (authored.length > 0) {
-        return authored.map((p) => ({
-          id: p.id,
-          title: p.title,
-          forumName: p.communityName || "Komunitas",
-          forumSlug: p.communityId || "1",
-          communityId: p.communityId || "1",
-          createdAt: p.createdAt ? formatDate(p.createdAt) : "Baru saja",
-          likesCount: p.likesCount ?? 0,
-          commentsCount: p.commentsCount ?? 0,
-          status: "Aktif",
-        }));
-      }
+  const myPosts: (MyForumPostItem & { forumId: string })[] = useMemo(() => {
+    if (!apiPosts || !viewerId) {
+      return [];
     }
-    return initialMyPosts;
-  }, [apiPosts]);
+
+    return apiPosts
+      .filter((p) => p.authorId === viewerId)
+      .map((p) => ({
+        id: p.id,
+        title: p.title,
+        forumName: p.forumName || "Forum",
+        forumSlug: p.forumId,
+        forumId: p.forumId,
+        createdAt: p.createdAt ? formatDate(p.createdAt) : "Baru saja",
+        likesCount: p.likesCount ?? 0,
+        commentsCount: p.commentsCount ?? 0,
+        status:
+          p.status === "pin"
+            ? "Pin"
+            : p.status === "terkunci"
+            ? "Terkunci"
+            : "Aktif",
+      }));
+  }, [apiPosts, viewerId]);
 
   const handleToggleFollow = (id: string | number) => {
     setLocalCreatedCommunities((prev) => prev.filter((item) => item.id !== id));
@@ -236,7 +242,7 @@ export default function MyForumsView() {
 
                   <div className="flex items-center gap-1 shrink-0 mt-1">
                     <Link
-                      href={`/communities/${post.communityId || "1"}/post/${post.id}/edit`}
+                      href={`/communities/${post.forumId}/post/${post.id}/edit`}
                       className="p-1.5 text-[var(--muted)] hover:text-[var(--primary-text)] transition-colors cursor-pointer"
                       title="Sunting postingan"
                     >

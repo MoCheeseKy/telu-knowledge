@@ -1,9 +1,9 @@
 import { apiFetch } from "@/lib/api/client";
 import type { ApiEnvelope } from "@/lib/api/api.types";
 import type {
-  CommunityPostDto,
-  CreateCommunityPostPayload,
-  UpdateCommunityPostPayload,
+  ForumPostDto,
+  CreateForumPostPayload,
+  UpdateForumPostPayload,
   ForumCommentDto,
   CreateForumCommentPayload,
   UpdateForumCommentPayload,
@@ -14,100 +14,62 @@ import type {
   PostLikeStatusDto,
 } from "./community-posts.types";
 
-export async function createCommunityPost(
-  communityId: string,
-  payload: CreateCommunityPostPayload
-): Promise<ApiEnvelope<CommunityPostDto>> {
-  return apiFetch<CommunityPostDto>(
-    `/proxy/communities/${encodeURIComponent(communityId)}/posts`,
+/**
+ * Membuat postingan baru di sebuah forum.
+ * `forumId` menerima UUID forum maupun slug (backend yang me-resolve).
+ */
+export async function createForumPost(
+  forumId: string,
+  payload: CreateForumPostPayload
+): Promise<ApiEnvelope<ForumPostDto>> {
+  return apiFetch<ForumPostDto>(
+    `/proxy/forums/${encodeURIComponent(forumId)}/posts`,
     {
       method: "POST",
       body: payload,
-      source: "mock",
     }
   );
 }
 
-export async function listCommunityPosts(
-  communityId: string
-): Promise<ApiEnvelope<CommunityPostDto[]>> {
-  return apiFetch<CommunityPostDto[]>(
-    `/proxy/communities/${encodeURIComponent(communityId)}/posts`,
+/** Mengambil daftar postingan dalam satu forum (urut terbaru lebih dulu). */
+export async function listForumPosts(
+  forumId: string
+): Promise<ApiEnvelope<ForumPostDto[]>> {
+  return apiFetch<ForumPostDto[]>(
+    `/proxy/forums/${encodeURIComponent(forumId)}/posts`,
     {
       method: "GET",
-      source: "mock",
     }
   );
 }
 
+/** Mengambil detail satu postingan berdasarkan ID. */
 export async function getForumPostDetail(
   postId: string
-): Promise<ApiEnvelope<CommunityPostDto>> {
-  return apiFetch<CommunityPostDto>(
+): Promise<ApiEnvelope<ForumPostDto>> {
+  return apiFetch<ForumPostDto>(
     `/proxy/forum-posts/${encodeURIComponent(postId)}`,
     {
       method: "GET",
-      source: "mock",
     }
   );
 }
 
-export async function getCommunityPost(
-  communityId: string,
-  postId: string
-): Promise<ApiEnvelope<CommunityPostDto>> {
-  return apiFetch<CommunityPostDto>(
-    `/proxy/communities/${encodeURIComponent(communityId)}/posts/${encodeURIComponent(
-      postId
-    )}`,
-    {
-      method: "GET",
-      source: "mock",
-    }
-  );
-}
-
-export async function updateCommunityPost(
-  communityId: string,
+/** Memperbarui postingan milik pengguna yang sedang login. */
+export async function updateForumPost(
   postId: string,
-  payload: UpdateCommunityPostPayload
-): Promise<ApiEnvelope<CommunityPostDto>> {
-  return apiFetch<CommunityPostDto>(
-    `/proxy/communities/${encodeURIComponent(communityId)}/posts/${encodeURIComponent(
-      postId
-    )}`,
+  payload: UpdateForumPostPayload
+): Promise<ApiEnvelope<ForumPostDto>> {
+  return apiFetch<ForumPostDto>(
+    `/proxy/forum-posts/${encodeURIComponent(postId)}`,
     {
       method: "PATCH",
       body: payload,
-      source: "mock",
     }
   );
 }
 
-export async function deleteCommunityPost(
-  communityId: string,
-  postId: string
-): Promise<ApiEnvelope<null>> {
-  return apiFetch<null>(
-    `/proxy/communities/${encodeURIComponent(communityId)}/posts/${encodeURIComponent(
-      postId
-    )}`,
-    {
-      method: "DELETE",
-      source: "mock",
-    }
-  );
-}
-
-export async function listAllForumPosts(): Promise<
-  ApiEnvelope<CommunityPostDto[]>
-> {
-  return apiFetch<CommunityPostDto[]>("/proxy/forum-posts", {
-    method: "GET",
-    source: "mock",
-  });
-}
-
+/** Menghapus postingan milik pengguna yang sedang login. */
 export async function deleteForumPost(
   postId: string
 ): Promise<ApiEnvelope<null>> {
@@ -115,25 +77,20 @@ export async function deleteForumPost(
     `/proxy/forum-posts/${encodeURIComponent(postId)}`,
     {
       method: "DELETE",
-      source: "mock",
     }
   );
 }
 
-export async function updateForumPost(
-  postId: string,
-  payload: UpdateCommunityPostPayload
-): Promise<ApiEnvelope<CommunityPostDto>> {
-  return apiFetch<CommunityPostDto>(
-    `/proxy/forum-posts/${encodeURIComponent(postId)}`,
-    {
-      method: "PATCH",
-      body: payload,
-      source: "mock",
-    }
-  );
+/** Mengambil seluruh postingan forum lintas forum untuk halaman feed. */
+export async function listAllForumPosts(): Promise<
+  ApiEnvelope<ForumPostDto[]>
+> {
+  return apiFetch<ForumPostDto[]>("/proxy/forum-posts", {
+    method: "GET",
+  });
 }
 
+/** Komentar forum masih dilayani mock server (backend belum punya endpoint). */
 export async function getForumPostComments(
   postId: string
 ): Promise<ApiEnvelope<ForumCommentDto[]>> {
@@ -248,14 +205,11 @@ export async function toggleForumPostLike(
 }
 
 export const communityPostsApi = {
-  createCommunityPost,
-  listCommunityPosts,
+  createForumPost,
+  listForumPosts,
   listAllForumPosts,
-  getCommunityPost,
   getForumPostDetail,
-  updateCommunityPost,
   updateForumPost,
-  deleteCommunityPost,
   deleteForumPost,
   getForumPostComments,
   createForumComment,

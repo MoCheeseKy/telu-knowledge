@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCommunityPost } from "@/services/communities/community-posts.queries";
-import { MOCK_VIEWER_ID } from "@/services/communities/community-posts.types";
+import { useForumPostDetail } from "@/services/communities/community-posts.queries";
+import { useViewerId } from "@/services/auth/auth.queries";
 import CommunityPostCreateView from "../CommunityPostCreate";
 import type { CommunityPostEditViewProps } from "./community-post-edit.types";
 
@@ -11,12 +11,13 @@ export default function CommunityPostEditView({
   community,
   postId,
 }: CommunityPostEditViewProps) {
+  const viewerId = useViewerId();
   const {
     data: post,
     isLoading,
     isError,
     refetch,
-  } = useCommunityPost(community.id, postId);
+  } = useForumPostDetail(postId);
 
   if (isLoading) {
     return (
@@ -57,10 +58,9 @@ export default function CommunityPostEditView({
     );
   }
 
-  // Kepemilikan postingan di sisi UI — konsisten dengan otorisasi mock
-  // (lihat docs/integrasi-community-posts/README.md bagian "Identitas Penulis di Mock").
-  // Backend asli nantinya memverifikasi lewat user token, bukan flag ini.
-  if (post.authorId !== MOCK_VIEWER_ID) {
+  // Kepemilikan postingan dicek untuk UX; backend tetap memverifikasi lewat token
+  // dan menolak dengan 403 bila bukan penulis.
+  if (!viewerId || post.authorId !== viewerId) {
     return (
       <div className="mt-8 flex min-h-[200px] w-full max-w-[679px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[var(--dust)]/70 text-center">
         <p className="font-sans text-sm font-semibold text-[var(--foreground)]">

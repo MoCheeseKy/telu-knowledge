@@ -4,9 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { ImagePlus, RefreshCw, Tag, Trash2, X } from "lucide-react";
-import { useCreateCommunityPost, useUpdateCommunityPost } from "@/services/communities/community-posts.queries";
-import { validateCreateCommunityPost } from "@/services/communities/community-posts.schemas";
-import type { CommunityPostDto } from "@/services/communities/community-posts.types";
+import { useCreateForumPost, useUpdateForumPost } from "@/services/communities/community-posts.queries";
+import { validateCreateForumPost } from "@/services/communities/community-posts.schemas";
 import { getErrorMessages } from "@/lib/api/error-messages";
 import { useToast } from "@/components/ui/toast";
 import FormAlert from "@/components/_shared/FormAlert";
@@ -37,8 +36,8 @@ export default function CommunityPostCreateView({
   const router = useRouter();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const createPostMutation = useCreateCommunityPost();
-  const updatePostMutation = useUpdateCommunityPost();
+  const createPostMutation = useCreateForumPost();
+  const updatePostMutation = useUpdateForumPost();
 
   const isEditMode = mode === "edit";
   const isSubmitting = isEditMode
@@ -116,7 +115,7 @@ export default function CommunityPostCreateView({
 
     setSubmitError(null);
 
-    const validation = validateCreateCommunityPost({
+    const validation = validateCreateForumPost({
       title,
       content: description,
       flair: tags[0] ?? null,
@@ -134,7 +133,6 @@ export default function CommunityPostCreateView({
       if (!initialPost) return;
       updatePostMutation.mutate(
         {
-          communityId: community.id,
           postId: initialPost.id,
           payload: validation.data,
         },
@@ -152,7 +150,7 @@ export default function CommunityPostCreateView({
     }
 
     createPostMutation.mutate(
-      { communityId: community.id, payload: validation.data },
+      { forumId: community.id, payload: validation.data },
       {
         onSuccess: () => {
           toast.success("Postingan berhasil dibuat.");
@@ -372,7 +370,6 @@ export default function CommunityPostCreateView({
               <div className="flex items-center justify-between gap-3">
                 {isEditMode && initialPost ? (
                   <CommunityPostDeleteButton
-                    communityId={community.id}
                     postId={initialPost.id}
                     postTitle={initialPost.title}
                     variant="form"

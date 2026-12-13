@@ -1,4 +1,4 @@
-import type { CommunityPostDto } from "@/services/communities/community-posts.types";
+import type { ForumPostDto } from "@/services/communities/community-posts.types";
 import { formatDate } from "@/lib/formatters";
 
 /** Item sorotan komunitas yang ditampilkan pada bagian highlights. */
@@ -19,7 +19,7 @@ export interface CommunityRule {
 
 /** Representasi postingan komunitas untuk kebutuhan tampilan kartu feed. */
 export interface CommunityPost {
-  /** ID postingan di mock server (CommunityPostDto.id). */
+  /** ID postingan di backend (ForumPostDto.id). */
   id: string | number;
   /** Penulis postingan — dipakai untuk cek kepemilikan (tombol sunting/hapus). */
   authorId: string;
@@ -37,15 +37,15 @@ export interface CommunityPost {
 }
 
 /**
- * Mengubah CommunityPostDto (mock server) menjadi bentuk tampilan kartu feed.
+ * Mengubah ForumPostDto (backend) menjadi bentuk tampilan kartu feed.
  * Deskripsi dipotong menjadi ringkasan maksimal 280 karakter.
  *
- * @param dto - Data postingan mentah dari API komunitas.
- * @param topicName - Nama topik atau komunitas sebagai label kartu.
+ * @param dto - Data postingan mentah dari API forum.
+ * @param topicName - Nama topik atau forum sebagai label kartu.
  * @returns Objek postingan yang siap dirender pada kartu feed.
  */
 export function mapCommunityPostDto(
-  dto: CommunityPostDto,
+  dto: ForumPostDto,
   topicName: string
 ): CommunityPost {
   const trimmed = dto.content.trim();
@@ -115,8 +115,7 @@ export interface CommunityHighlightsProps {
 
 /** Properti untuk tombol hapus postingan komunitas beserta dialog konfirmasinya. */
 export interface CommunityPostDeleteButtonProps {
-  communityId: string;
-  /** ID postingan di mock server (CommunityPost.id / CommunityPostDto.id). */
+  /** ID postingan (ForumPost.id / ForumPostDto.id). */
   postId: string;
   postTitle: string;
   /**

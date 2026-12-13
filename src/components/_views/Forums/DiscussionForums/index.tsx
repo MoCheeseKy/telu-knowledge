@@ -6,7 +6,7 @@ import ActiveForumRecommendations from "@/components/_shared/ActiveForumRecommen
 import CommunityPostDeleteButton from "@/components/_views/Communities/CommunityDetail/CommunityPostDeleteButton";
 import { useAllForumPosts } from "@/services/communities/community-posts.queries";
 import { useCommunityRecommendations } from "@/services/recommendations/recommendations.queries";
-import { MOCK_VIEWER_ID } from "@/services/communities/community-posts.types";
+import { useViewerId } from "@/services/auth/auth.queries";
 import { formatDate } from "@/lib/formatters";
 import { getErrorMessage } from "@/lib/api/error-messages";
 
@@ -20,6 +20,7 @@ export default function DiscussionForumsView() {
   } = useAllForumPosts();
   const { data: recommendations, isLoading: isLoadingRecs } =
     useCommunityRecommendations();
+  const viewerId = useViewerId();
 
   return (
     <div className="w-full flex flex-col lg:flex-row items-start justify-between gap-10 lg:gap-12 xl:gap-16 py-2 sm:py-6">
@@ -70,13 +71,13 @@ export default function DiscussionForumsView() {
               Belum ada diskusi forum
             </p>
             <p className="mt-1 font-sans text-[13px] text-[var(--muted)]">
-              Mulai buat postingan baru di komunitas favorit Anda untuk memulai diskusi.
+              Mulai buat postingan baru di forum favorit Anda untuk memulai diskusi.
             </p>
           </div>
         ) : (
           <div className="flex flex-col gap-10">
             {posts.map((post, index) => {
-              const isMine = post.authorId === MOCK_VIEWER_ID;
+              const isMine = Boolean(viewerId) && post.authorId === viewerId;
               const formattedDate = post.createdAt
                 ? formatDate(post.createdAt)
                 : "Baru saja";
@@ -88,7 +89,7 @@ export default function DiscussionForumsView() {
                   )}
                   <ForumPostCard
                     id={post.id}
-                    topic={post.communityName || "Komunitas Tel-U"}
+                    topic={post.forumName || "Forum Tel-U"}
                     publisher={post.author?.displayName || "Mahasiswa Tel-U"}
                     postDate={formattedDate}
                     avatarUrl={post.author?.avatarUrl || undefined}
@@ -106,13 +107,12 @@ export default function DiscussionForumsView() {
                     isLiked={Boolean(post.isLiked)}
                     editHref={
                       isMine
-                        ? `/communities/${post.communityId || "1"}/post/${post.id}/edit`
+                        ? `/communities/${post.forumId}/post/${post.id}/edit`
                         : undefined
                     }
                     deleteAction={
                       isMine ? (
                         <CommunityPostDeleteButton
-                          communityId={post.communityId || "1"}
                           postId={String(post.id)}
                           postTitle={post.title}
                         />

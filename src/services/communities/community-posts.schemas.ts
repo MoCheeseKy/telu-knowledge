@@ -1,10 +1,13 @@
 import { z } from "zod";
-import type { CreateCommunityPostPayload } from "./community-posts.types";
+import type { CreateForumPostPayload } from "./community-posts.types";
 
 const TITLE_MAX_LENGTH = 300;
+const FLAIR_MAX_LENGTH = 60;
+const IMAGE_CAPTION_MAX_LENGTH = 200;
+const TAGS_MAX_ITEMS = 6;
 
-/** Skema validasi Zod untuk pembuatan postingan baru di komunitas/forum. */
-export const createCommunityPostSchema = z.object({
+/** Skema validasi Zod untuk pembuatan postingan baru di forum. */
+export const createForumPostSchema = z.object({
   title: z
     .string({ message: "Judul postingan wajib diisi" })
     .trim()
@@ -14,27 +17,32 @@ export const createCommunityPostSchema = z.object({
     .string({ message: "Isi postingan wajib diisi" })
     .trim()
     .min(1, "Isi postingan wajib diisi"),
-  flair: z.string().trim().min(1).nullable().optional(),
+  flair: z.string().trim().max(FLAIR_MAX_LENGTH).nullable().optional(),
   tags: z
     .array(z.string().trim().min(1))
-    .max(6, "Maksimal 6 flair atau tag")
+    .max(TAGS_MAX_ITEMS, `Maksimal ${TAGS_MAX_ITEMS} flair atau tag`)
     .optional(),
   coverImageUrl: z.string().nullable().optional(),
-  imageCaption: z.string().trim().max(200).nullable().optional(),
+  imageCaption: z
+    .string()
+    .trim()
+    .max(IMAGE_CAPTION_MAX_LENGTH)
+    .nullable()
+    .optional(),
 });
 
 /**
- * Validasi payload pembuatan postingan sebelum dikirim ke mock server atau backend.
+ * Validasi payload pembuatan postingan sebelum dikirim ke backend.
  *
- * @param payload - Data postingan komunitas yang akan divalidasi.
+ * @param payload - Data postingan forum yang akan divalidasi.
  * @returns Hasil validasi berisi data bersih atau daftar pesan error.
  */
-export function validateCreateCommunityPost(
-  payload: CreateCommunityPostPayload
+export function validateCreateForumPost(
+  payload: CreateForumPostPayload
 ):
-  | { success: true; data: CreateCommunityPostPayload }
+  | { success: true; data: CreateForumPostPayload }
   | { success: false; errors: string[] } {
-  const parsed = createCommunityPostSchema.safeParse(payload);
+  const parsed = createForumPostSchema.safeParse(payload);
 
   if (!parsed.success) {
     return {

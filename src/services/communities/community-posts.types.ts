@@ -1,8 +1,7 @@
 /**
- * Informasi penulis postingan forum/komunitas (mock server: forum_posts).
- * Ditulis manual karena endpoint mock belum tercakup OpenAPI schema backend.
+ * Informasi penulis postingan forum (respons backend: forum_posts.author).
  */
-export interface CommunityPostAuthor {
+export interface ForumPostAuthor {
   id: string;
   displayName: string;
   avatarUrl: string | null;
@@ -13,11 +12,11 @@ export interface CommunityPostAuthor {
   generation?: string | null;
 }
 
-/** Data postingan forum atau komunitas. */
-export interface CommunityPostDto {
+/** Data postingan forum (bentuk `ForumPostDto` dari backend). */
+export interface ForumPostDto {
   id: string;
-  communityId: string;
-  communityName: string | null;
+  forumId: string;
+  forumName: string | null;
   authorId: string;
   title: string;
   content: string;
@@ -36,11 +35,11 @@ export interface CommunityPostDto {
   isLiked: boolean;
   createdAt: string;
   updatedAt: string;
-  author: CommunityPostAuthor;
+  author: ForumPostAuthor;
 }
 
-/** Payload untuk membuat postingan komunitas/forum baru. */
-export interface CreateCommunityPostPayload {
+/** Payload untuk membuat postingan forum baru. */
+export interface CreateForumPostPayload {
   title: string;
   content: string;
   flair?: string | null;
@@ -49,25 +48,26 @@ export interface CreateCommunityPostPayload {
   imageCaption?: string | null;
 }
 
-export interface CreateCommunityPostVariables {
-  communityId: string;
-  payload: CreateCommunityPostPayload;
+/** Variabel mutasi untuk membuat postingan pada sebuah forum. */
+export interface CreateForumPostVariables {
+  forumId: string;
+  payload: CreateForumPostPayload;
 }
 
 /**
  * Payload pembaruan parsial postingan: field yang tidak dikirim tidak diubah;
  * null eksplisit untuk menghapus coverImageUrl / imageCaption / flair.
  */
-export type UpdateCommunityPostPayload = Partial<CreateCommunityPostPayload>;
+export type UpdateForumPostPayload = Partial<CreateForumPostPayload>;
 
-export interface UpdateCommunityPostVariables {
-  communityId: string;
+/** Variabel mutasi untuk memperbarui postingan forum berdasarkan ID postingan. */
+export interface UpdateForumPostVariables {
   postId: string;
-  payload: UpdateCommunityPostPayload;
+  payload: UpdateForumPostPayload;
 }
 
-export interface DeleteCommunityPostVariables {
-  communityId: string;
+/** Variabel mutasi untuk menghapus postingan forum berdasarkan ID postingan. */
+export interface DeleteForumPostVariables {
   postId: string;
 }
 
@@ -79,7 +79,7 @@ export interface RepostStatusDto {
 export interface UserRepostItemDto {
   repostId: string;
   repostedAt: string;
-  post: CommunityPostDto;
+  post: ForumPostDto;
 }
 
 export interface PostLikeStatusDto {
@@ -144,12 +144,6 @@ export interface DeleteForumCommentVariables {
   commentId: string;
 }
 
-/** Variabel mutasi untuk memperbarui postingan forum berdasarkan ID postingan. */
-export interface UpdateForumPostVariables {
-  postId: string;
-  payload: UpdateCommunityPostPayload;
-}
-
 /** Payload untuk membuat komunitas atau forum baru. */
 export interface CreateCommunityPayload {
   name: string;
@@ -179,7 +173,8 @@ export interface CommunityItemDto {
 }
 
 /**
- * Identitas penulis/viewer tetap mock (lihat docs/integrasi-community-posts/README.md
- * bagian "Identitas Penulis di Mock"). Dipakai untuk cek kepemilikan postingan di UI.
+ * Identitas viewer mock. Masih dipakai untuk komentar dan data komunitas yang
+ * belum punya endpoint backend. Kepemilikan postingan forum memakai user login
+ * (`useViewerId`) karena `author_id` diisi dari token oleh backend.
  */
 export const MOCK_VIEWER_ID = "10000000-0000-4000-8000-000000000001";

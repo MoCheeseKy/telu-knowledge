@@ -5,7 +5,7 @@ import CommunityBanner from "./CommunityBanner";
 import CommunityHighlights from "./CommunityHighlights";
 import CommunityFeed from "./CommunityFeed";
 import CommunitySidebar from "./CommunitySidebar";
-import { useCommunityPosts } from "@/services/communities/community-posts.queries";
+import { useForumPosts } from "@/services/communities/community-posts.queries";
 import { mapCommunityPostDto } from "./community-detail.types";
 import { useToggleJoinForum, useJoinedForumIds } from "@/services/communities/forum.queries";
 import { useToast } from "@/components/ui/toast";
@@ -40,7 +40,7 @@ export default function CommunityDetailView({
   };
   const [activeTab, setActiveTab] = useState<TabId>("feed");
 
-  // Feed komunitas langsung dari mock server (GET /proxy/communities/:id/posts).
+  // Feed forum langsung dari backend (GET /proxy/forums/:id/posts).
   // Mutasi create/update/delete meng-invalidate query key yang sama, sehingga
   // feed otomatis me-refresh setelah aksi tanpa penanganan khusus.
   const {
@@ -48,7 +48,7 @@ export default function CommunityDetailView({
     isLoading: isLoadingPosts,
     isError: isErrorPosts,
     refetch: refetchPosts,
-  } = useCommunityPosts(community.id);
+  } = useForumPosts(community.id);
 
   const posts = (postDtos ?? []).map((dto) =>
     mapCommunityPostDto(dto, community.name)
@@ -144,7 +144,7 @@ export default function CommunityDetailView({
               Gagal memuat postingan
             </p>
             <p className="font-sans text-[13px] text-[var(--muted)]">
-              Pastikan mock server berjalan, lalu coba lagi.
+              Pastikan backend berjalan dan Anda sudah login, lalu coba lagi.
             </p>
             <button
               type="button"

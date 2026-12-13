@@ -13,7 +13,7 @@ import CommunityPostDeleteButton from "@/components/_views/Communities/Community
 export default function ForumDetailHeader({
   post,
   isMine = false,
-  communityId,
+  forumId,
   postId,
 }: ForumDetailHeaderProps) {
   return (
@@ -27,10 +27,10 @@ export default function ForumDetailHeader({
           <span>Kembali ke Forum Diskusi</span>
         </Link>
 
-        {isMine && postId && (
+        {isMine && postId && forumId && (
           <div className="flex items-center gap-2">
             <Link
-              href={`/communities/${communityId || "1"}/post/${postId}/edit`}
+              href={`/communities/${forumId}/post/${postId}/edit`}
             >
               <Button
                 type="button"
@@ -45,7 +45,6 @@ export default function ForumDetailHeader({
             </Link>
 
             <CommunityPostDeleteButton
-              communityId={communityId || "1"}
               postId={String(postId)}
               postTitle={post.title}
               redirectHref="/discussion-forums"

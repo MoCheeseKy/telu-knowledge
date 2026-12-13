@@ -14,13 +14,12 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import FormAlert from "@/components/_shared/FormAlert";
-import { useDeleteCommunityPost } from "@/services/communities/community-posts.queries";
+import { useDeleteForumPost } from "@/services/communities/community-posts.queries";
 import { getErrorMessages } from "@/lib/api/error-messages";
 import { cn } from "@/lib/utils";
 import type { CommunityPostDeleteButtonProps } from "./community-detail.types";
 
 export default function CommunityPostDeleteButton({
-  communityId,
   postId,
   postTitle,
   variant = "card",
@@ -28,7 +27,7 @@ export default function CommunityPostDeleteButton({
 }: CommunityPostDeleteButtonProps) {
   const router = useRouter();
   const { toast } = useToast();
-  const deleteMutation = useDeleteCommunityPost();
+  const deleteMutation = useDeleteForumPost();
   const [open, setOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string[] | null>(null);
 
@@ -42,21 +41,18 @@ export default function CommunityPostDeleteButton({
     if (deleteMutation.isPending) return;
     setErrorMessage(null);
 
-    deleteMutation.mutate(
-      { communityId, postId },
-      {
-        onSuccess: () => {
-          setOpen(false);
-          toast.success("Postingan berhasil dihapus.");
-          if (redirectHref) {
-            router.push(redirectHref);
-          }
-        },
-        onError: (error) => {
-          setErrorMessage(getErrorMessages(error));
-        },
-      }
-    );
+    deleteMutation.mutate(postId, {
+      onSuccess: () => {
+        setOpen(false);
+        toast.success("Postingan berhasil dihapus.");
+        if (redirectHref) {
+          router.push(redirectHref);
+        }
+      },
+      onError: (error) => {
+        setErrorMessage(getErrorMessages(error));
+      },
+    });
   };
 
   return (
