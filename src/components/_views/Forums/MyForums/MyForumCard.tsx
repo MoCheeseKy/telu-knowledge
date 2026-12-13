@@ -6,9 +6,6 @@ import type { MyForumCardProps } from "./my-forums.types";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-/**
- * Kartu ringkas komunitas pada halaman Forum Saya dengan aksi kelola atau keluar dari forum.
- */
 export default function MyForumCard({ item, onToggleFollow }: MyForumCardProps) {
   const [showConfirmLeave, setShowConfirmLeave] = useState(false);
 

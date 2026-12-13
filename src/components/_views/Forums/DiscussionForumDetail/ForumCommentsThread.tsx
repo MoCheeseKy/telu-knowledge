@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/error-messages";
-import { MOCK_VIEWER_ID } from "@/services/forums/forum-posts.types";
+import { useMyProfile } from "@/services/profiles/profiles.queries";
 import {
   useForumPostComments,
   useCreateForumComment,
@@ -48,7 +48,8 @@ function CommentItem({
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const isMine = comment.authorId === MOCK_VIEWER_ID;
+  const { data: me } = useMyProfile();
+const isMine = !!me && comment.authorId === me.id;
 
   const handleToggleLike = () => {
     if (isLiked) {

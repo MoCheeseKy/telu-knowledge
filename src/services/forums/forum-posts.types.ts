@@ -147,11 +147,32 @@ export interface DeleteForumCommentVariables {
 /** Payload untuk membuat komunitas atau forum baru. */
 export interface CreateForumPayload {
   name: string;
-  description: string;
+  description?: string;
   category?: string;
   visibility?: "publik" | "terbatas" | "privat";
+  avatarUrl?: string | null;
   bannerUrl?: string | null;
-  avatarColor?: string;
+}
+
+export type UpdateForumPayload = Partial<CreateForumPayload>;
+
+export interface UpdateForumVariables {
+  forumId: string;
+  payload: UpdateForumPayload;
+}
+
+export interface BackendForumDto {
+  id: string;
+  creatorId: string;
+  name: string;
+  slug: string;
+  description: string;
+  category: string;
+  visibility: "publik" | "terbatas" | "privat";
+  avatarUrl: string | null;
+  bannerUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 /** Data item komunitas atau forum. */

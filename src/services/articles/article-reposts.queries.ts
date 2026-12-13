@@ -21,7 +21,13 @@ export function useProfileReposts(profileId?: string | null) {
     queryFn: async () => {
       if (!profileId) throw new Error("ID profil wajib diisi");
       const res = await articleRepostsApi.listProfileReposts(profileId);
-      return (res.data as any)?.items || res.data || []; 
+            const data = res.data as
+        | RepostedArticleItem[]
+        | { items?: RepostedArticleItem[] }
+        | null
+        | undefined;
+      if (Array.isArray(data)) return data;
+      return data?.items ?? []; 
     },
     enabled: Boolean(profileId),
     staleTime: 0,
