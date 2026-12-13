@@ -11,13 +11,13 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/api/error-messages";
-import { MOCK_VIEWER_ID } from "@/services/communities/community-posts.types";
+import { MOCK_VIEWER_ID } from "@/services/forums/forum-posts.types";
 import {
   useForumPostComments,
   useCreateForumComment,
   useUpdateForumComment,
   useDeleteForumComment,
-} from "@/services/communities/community-posts.queries";
+} from "@/services/forums/forum-posts.queries";
 
 /**
  * Item komentar tunggal beserta dukungan balasan bersarang, penyuntingan, penghapusan, dan tombol suka.

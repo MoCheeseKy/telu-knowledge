@@ -7,7 +7,7 @@ import { useProfile } from "./profile.context";
 import EditProfileDialog from "./EditProfileDialog";
 import FollowListDialog, { FollowTab } from "./FollowListDialog";
 
-const communities = [
+const forums = [
   { id: 1, name: "Game Dev +++", desc: "Cari Kulineran Telkom yang wa...", members: "128.000 Anggota" },
   { id: 2, name: "Kuliner Telkom", desc: "Cari Kulineran Telkom yang wa...", members: "128.000 Anggota" },
   { id: 3, name: "Software Eng.", desc: "Ruang diskusi rekayasa perangkat lunak...", members: "95.000 Anggota" },
@@ -174,13 +174,13 @@ export default function ProfileSidebar() {
             </h3>
 
             <div className="flex flex-col gap-4">
-              {communities.map((item) => {
+              {forums.map((item) => {
                 const isFollowing = followingStates[item.id];
                 return (
                   <div key={item.id} className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <Link
-                        href={`/discussion-forums?community=${encodeURIComponent(item.name)}`}
+                        href={`/discussion-forums?forum=${encodeURIComponent(item.name)}`}
                         className="text-xs font-semibold text-[var(--foreground)] hover:text-[var(--primary-text)] transition-colors block truncate"
                       >
                         {item.name}
