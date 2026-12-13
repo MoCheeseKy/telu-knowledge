@@ -1,7 +1,7 @@
 import { apiFetch } from "@/lib/api/client";
-import type { ApiEnvelope } from "@/lib/api/types";
+import type { ApiEnvelope } from "@/lib/api/api.types";
 import type {
-  CommunityRecommendation,
+  ForumRecommendation,
   TopicRecommendation,
   WriterRecommendation,
 } from "./recommendations.types";
@@ -33,10 +33,10 @@ export async function getWriterRecommendations(): Promise<
 /**
  * Mengambil rekomendasi komunitas aktif (GET /proxy/communities/recommendations).
  */
-export async function getCommunityRecommendations(): Promise<
-  ApiEnvelope<CommunityRecommendation[]>
+export async function getForumRecommendations(): Promise<
+  ApiEnvelope<ForumRecommendation[]>
 > {
-  return apiFetch<CommunityRecommendation[]>(
+  return apiFetch<ForumRecommendation[]>(
     "/proxy/communities/recommendations",
     {
       method: "GET",
@@ -45,9 +45,12 @@ export async function getCommunityRecommendations(): Promise<
   );
 }
 
+/**
+ * Kumpulan fungsi klien API untuk mengambil data rekomendasi topik, penulis, dan komunitas.
+ */
 export const recommendationsApi = {
   getTopicRecommendations,
   getWriterRecommendations,
-  getCommunityRecommendations,
+  getForumRecommendations,
 };
 

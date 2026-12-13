@@ -65,7 +65,6 @@ function EditProfileContent() {
 
   return (
     <div className="w-full max-w-[679px] flex flex-col py-6">
-      {/* Tombol kembali ke profil */}
       <Link
         href="/profile"
         className="inline-flex items-center gap-2 text-xs font-medium text-[var(--muted)] hover:text-[var(--primary-text)] transition-colors mb-5 w-fit cursor-pointer"

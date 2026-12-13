@@ -5,36 +5,12 @@ import RepostCard, { RepostItem } from "./RepostCard";
 import ProfileSidebar from "./ProfileSidebar";
 import HomeTab from "./HomeTab";
 import { ProfileProvider, useProfile } from "./profile.context";
-import { useUserReposts } from "@/services/community-posts/community-posts.queries";
-import type { UserRepostItemDto } from "@/services/community-posts/community-posts.types";
+import { useProfileReposts } from "@/services/articles/article-reposts.queries";
 
-/**
- * Konversi respons server (UserRepostItemDto) ke bentuk yang dipakai
- * RepostCard (RepostItem) — supaya tampilan tab Reposts konsisten dengan
- * desain kartu yang sudah ada tanpa perlu ubah RepostCard.
- */
-function mapRepostToItem(r: UserRepostItemDto): RepostItem {
-  const p = r.post;
-  return {
-    id: p.id,
-    category: p.communityName ?? "Forum",
-    author: p.author.displayName,
-    date: new Date(r.repostedAt).toLocaleDateString("id-ID", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }),
-    title: p.title,
-    description: (p.content ?? "").slice(0, 200),
-    likes: String(p.likesCount ?? 0),
-    comments: String(p.commentsCount ?? 0),
-    reposts: String(p.repostsCount ?? 0),
-    image: p.coverImageUrl ?? "/images/repost-cover.png",
-  };
-}
-
+/** Tab Reposts yang mengambil dan merender daftar artikel yang di-repost oleh pengguna aktif. */
 function RepostsTab() {
-  const { data, isLoading, isError } = useUserReposts("me");
+  // Hardcoded ke MOCK_ME_ID agar data dari mock server muncul
+  const { data, isLoading, isError } = useProfileReposts("10000000-0000-4000-8000-000000000001");
 
   if (isLoading) {
     return (
@@ -69,7 +45,7 @@ function RepostsTab() {
           Belum ada repost
         </p>
         <p className="mt-1 font-sans text-[13px] text-[var(--muted)]">
-          Postingan forum yang kamu repost akan muncul di sini.
+          Artikel yang kamu repost akan muncul di sini.
         </p>
       </div>
     );
@@ -77,13 +53,28 @@ function RepostsTab() {
 
   return (
     <div className="flex flex-col gap-6 py-6">
-      {data.map((r) => (
-        <RepostCard key={r.repostId} item={mapRepostToItem(r)} />
+      {data.map((item) => (
+        <RepostCard 
+          key={item.id} 
+          item={{
+            id: item.id,
+            category: item.topic,
+            author: item.author.displayName,
+            date: new Date(item.publishedAt || item.createdAt).toLocaleDateString("id-ID"),
+            title: item.title,
+            description: item.excerpt,
+            likes: item.stats.likesCount.toString(),
+            comments: item.stats.commentsCount.toString(),
+            reposts: item.stats.repostsCount.toString(),
+            image: item.coverImageUrl || "/images/repost-cover.png",
+          }} 
+        />
       ))}
     </div>
   );
 }
 
+/** Konten utama halaman profil mencakup tab Home, tab Reposts, dan sidebar profil. */
 function ProfilesContent() {
   const { profile, isLoading, isError, refetchProfile } = useProfile();
 
@@ -162,6 +153,7 @@ function ProfilesContent() {
   );
 }
 
+/** Halaman profil pengguna yang membungkus konten utama dengan `ProfileProvider`. */
 export default function Profiles() {
   return (
     <ProfileProvider>

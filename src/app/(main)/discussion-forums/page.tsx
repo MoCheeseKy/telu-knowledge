@@ -1,12 +1,5 @@
-import DiscussionForumDetailView from "@/components/_views/DiscussionForumDetail";
+import DiscussionForumsView from "@/components/_views/Forums/DiscussionForums";
 
-interface DiscussionForumDetailPageProps {
-  params: Promise<{ id: string }>;
-}
-
-export default async function DiscussionForumDetailPage({
-  params,
-}: DiscussionForumDetailPageProps) {
-  const { id } = await params;
-  return <DiscussionForumDetailView postId={id} />;
+export default function DiscussionForumsPage() {
+  return <DiscussionForumsView />;
 }

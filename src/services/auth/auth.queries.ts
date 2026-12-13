@@ -10,6 +10,9 @@ import type {
   ResetPasswordPayload,
 } from "./auth.types";
 
+/**
+ * Daftar query key TanStack Query untuk entitas autentikasi.
+ */
 export const authKeys = {
   all: ["auth"] as const,
   me: ["auth", "me"] as const,
@@ -45,6 +48,15 @@ export function useMe() {
       skipAuthRedirect: true,
     },
   });
+}
+
+/**
+ * ID user yang sedang login, atau `null` bila belum terautentikasi.
+ * Dipakai untuk membandingkan kepemilikan data yang `author_id`-nya diisi backend.
+ */
+export function useViewerId(): string | null {
+  const { data } = useMe();
+  return data?.id ?? null;
 }
 
 /**
